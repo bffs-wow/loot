@@ -54,6 +54,18 @@ _Avoid_: Starting GP, minimum bid
 The GP charged for an item, fixed by its slot, with a per-item override where the published list needs one.
 _Avoid_: Bid, cost, value
 
+**Slot Price**:
+The default GP for an equipment slot, held in the price table and keyed by the game's inventory type id (6 = belt, 9 = bracers, 17 = two-hand).
+_Avoid_: Slot multiplier, weight
+
+**Price Table**:
+`assets/epgp-prices.json`, the published slot prices the site reads when computing GP; editable without a rebuild.
+_Avoid_: Price sheet, cost config
+
+**Chase Item**:
+An item priced above its slot default by an officer note override, rather than by any tier label.
+_Avoid_: Tier S item, legendary tier
+
 **Priced Item**:
 An item whose award moves GP and therefore PR at the moment it is awarded.
 _Avoid_: Upgrade, drop, loot
@@ -79,7 +91,7 @@ The That's My BiS export (`assets/tmb-data.json`), the only record of attendance
 _Avoid_: Google sheet, CSV export, mirror
 
 **Item Notes Export**:
-The That's My BiS item-notes CSV (`assets/tmb-item-notes.csv`) carrying per-item price overrides and chase markers.
+The That's My BiS item-notes CSV (`assets/tmb-item-notes.csv`) carrying per-item price overrides in the officer note column.
 _Avoid_: Item catalog, overrides file
 
 **Snapshot**:
@@ -110,3 +122,4 @@ _Avoid_: Immediate decay, sync
 **Weekly Decay** (10–15%): retired; forgetting is the 35-day window, computed by the site.
 **Gargul Priority Payload**: retired; PRI order drifts after the first award of the night, so the decision table is live Core Loot Manager standings.
 **Slot Multiplier**: replaced by the published per-slot price table.
+**Tier labels** (S/A/B chase markers): not used; chase pricing is an officer note override.
