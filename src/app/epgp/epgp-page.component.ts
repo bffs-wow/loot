@@ -4,8 +4,11 @@ import { catchError, forkJoin, of } from 'rxjs';
 import {
   buildImportPayload,
   computeStandings,
+  DEFAULT_PRICES,
   ItemNote,
   parseItemNotesCsv,
+  parsePriceConfig,
+  PriceConfig,
   RaiderInput,
   RaiderStanding,
 } from './epgp.math';
@@ -27,6 +30,7 @@ export class EpgpPageComponent implements OnInit {
   payload = '';
   unpricedCount = 0;
   copyState = 'Copy import JSON';
+  prices: PriceConfig = DEFAULT_PRICES;
   loading = true;
   error = '';
 
@@ -42,13 +46,22 @@ export class EpgpPageComponent implements OnInit {
       notes: this.http
         .get('assets/tmb-item-notes.csv', { ...noCache, responseType: 'text' })
         .pipe(catchError(() => of(''))),
+      prices: this.http
+        .get('assets/epgp-prices.json', noCache)
+        .pipe(catchError(() => of(null))),
     }).subscribe({
-      next: ({ data, notes }) => {
+      next: ({ data, notes, prices }) => {
+        this.prices = parsePriceConfig(prices);
         const raiders = (data?.data || []).filter(
           (r: any) => r.is_alt === 0 && r.raid_group_id > 0
         );
         const noteMap: Map<number, ItemNote> = parseItemNotesCsv(notes || '');
-        this.standings = computeStandings(raiders, noteMap, Date.now());
+        this.standings = computeStandings(
+          raiders,
+          noteMap,
+          Date.now(),
+          this.prices
+        );
         this.unpricedCount = this.standings.reduce(
           (n, s) => n + s.unpricedItemIds.length,
           0

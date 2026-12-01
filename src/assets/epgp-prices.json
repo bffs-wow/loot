@@ -1,0 +1,27 @@
+{
+  "_comment": "GP price table for the EPGP window calculation (ADR 0003). Edit this file on the gh-pages branch to change prices without a rebuild. Per-item overrides live in TMB item notes (officer_note), not here.",
+  "tokenPrice": 75,
+  "slotPrices": {
+    "1": 40,
+    "2": 50,
+    "3": 40,
+    "5": 50,
+    "6": 20,
+    "7": 40,
+    "8": 30,
+    "9": 10,
+    "10": 30,
+    "11": 75,
+    "12": 100,
+    "13": 100,
+    "14": 100,
+    "15": 100,
+    "16": 20,
+    "17": 200,
+    "20": 50,
+    "21": 100,
+    "22": 100,
+    "23": 100,
+    "26": 20
+  }
+}

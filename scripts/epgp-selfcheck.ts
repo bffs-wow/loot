@@ -6,10 +6,10 @@ import assert from 'node:assert';
 import {
   buildImportPayload,
   computeStandings,
+  DEFAULT_PRICES,
   parseItemNotesCsv,
+  parsePriceConfig,
   priceFor,
-  SLOT_PRICE,
-  TOKEN_PRICE,
   WINDOW_DAYS,
 } from '../src/app/epgp/epgp.math.ts';
 
@@ -21,10 +21,29 @@ const daysAgo = (d: number) =>
 // --- price resolution ---
 assert.equal(priceFor(9, undefined), 10, 'bracers');
 assert.equal(priceFor(17, undefined), 200, 'two-hand');
-assert.equal(priceFor(0, undefined), TOKEN_PRICE, 'tier token');
+assert.equal(priceFor(0, undefined), DEFAULT_PRICES.tokenPrice, 'tier token');
 assert.equal(priceFor(12, undefined), 100, 'trinket');
 assert.equal(priceFor(99, undefined), undefined, 'unknown slot is unpriced');
-assert.equal(SLOT_PRICE[11], 75, 'ring');
+assert.equal(DEFAULT_PRICES.slotPrices[11], 75, 'ring');
+
+// --- price table loaded from assets/epgp-prices.json (string keys) ---
+const overridePrices = parsePriceConfig({
+  tokenPrice: 60,
+  slotPrices: { '11': 90, '17': 250 },
+});
+assert.equal(priceFor(11, undefined, overridePrices), 90, 'asset table overrides default');
+assert.equal(priceFor(0, undefined, overridePrices), 60, 'asset token price');
+assert.equal(priceFor(17, undefined, overridePrices), 250, 'two-hand from asset');
+assert.equal(
+  parsePriceConfig(null).slotPrices[11],
+  DEFAULT_PRICES.slotPrices[11],
+  'missing asset falls back to defaults'
+);
+assert.equal(
+  priceFor(11, undefined, parsePriceConfig({ slotPrices: { 'x': 1 } })),
+  75,
+  'garbage asset falls back to defaults'
+);
 
 const notes = parseItemNotesCsv(
   [

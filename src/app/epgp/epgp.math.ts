@@ -13,33 +13,65 @@ export const EP_PER_CREDIT = 100;
 export const EP_CAP = 1000;
 export const GP_FLOOR = 100;
 
-/** Fixed slot prices. Keyed by WoW inventory_type. */
-export const SLOT_PRICE: Record<number, number> = {
-  1: 40, // head
-  2: 50, // neck
-  3: 40, // shoulder
-  5: 50, // chest
-  6: 20, // waist
-  7: 40, // legs
-  8: 30, // feet
-  9: 10, // wrist
-  10: 30, // hands
-  11: 75, // finger
-  12: 100, // trinket
-  13: 100, // one-hand
-  14: 100, // shield
-  15: 100, // ranged
-  16: 20, // back / cloak
-  17: 200, // two-hand
-  20: 50, // robe
-  21: 100, // main-hand
-  22: 100, // off-hand
-  23: 100, // holdable
-  26: 20, // relic / libram
+export interface PriceConfig {
+  slotPrices: Record<number, number>;
+  tokenPrice: number;
+}
+
+/**
+ * Fallback price table, used when assets/epgp-prices.json is missing.
+ * The live table lives in that asset so officers can change it without a build.
+ */
+export const DEFAULT_PRICES: PriceConfig = {
+  tokenPrice: 75,
+  slotPrices: {
+    1: 40, // head
+    2: 50, // neck
+    3: 40, // shoulder
+    5: 50, // chest
+    6: 20, // waist
+    7: 40, // legs
+    8: 30, // feet
+    9: 10, // wrist
+    10: 30, // hands
+    11: 75, // finger
+    12: 100, // trinket
+    13: 100, // one-hand
+    14: 100, // shield
+    15: 100, // ranged
+    16: 20, // back / cloak
+    17: 200, // two-hand
+    20: 50, // robe
+    21: 100, // main-hand
+    22: 100, // off-hand
+    23: 100, // holdable
+    26: 20, // relic / libram
+  },
 };
 
-/** inventory_type 0 = tier tokens, quest starters, non-equippable loot. */
-export const TOKEN_PRICE = 75;
+/** Normalizes assets/epgp-prices.json into a usable table; falls back to defaults. */
+export function parsePriceConfig(raw: unknown): PriceConfig {
+  const source = (raw as { slotPrices?: Record<string, unknown> })?.slotPrices;
+  if (!source || typeof source !== 'object') return DEFAULT_PRICES;
+
+  const slotPrices: Record<number, number> = {};
+  for (const [key, value] of Object.entries(source)) {
+    const slot = Number(key);
+    const price = Number(value);
+    if (Number.isFinite(slot) && Number.isFinite(price)) slotPrices[slot] = price;
+  }
+  if (!Object.keys(slotPrices).length) return DEFAULT_PRICES;
+
+  const tokenPrice = Number(
+    (raw as { tokenPrice?: unknown })?.tokenPrice ?? DEFAULT_PRICES.tokenPrice
+  );
+  return {
+    slotPrices,
+    tokenPrice: Number.isFinite(tokenPrice)
+      ? tokenPrice
+      : DEFAULT_PRICES.tokenPrice,
+  };
+}
 
 export interface ItemNote {
   id: number;
@@ -121,7 +153,8 @@ export function splitCsvLine(line: string): string[] {
  */
 export function priceFor(
   inventoryType: number | undefined,
-  note: ItemNote | undefined
+  note: ItemNote | undefined,
+  prices: PriceConfig = DEFAULT_PRICES
 ): number | undefined {
   const override = note?.officerNote?.trim().toLowerCase();
   if (override) {
@@ -129,9 +162,9 @@ export function priceFor(
     const numeric = Number(override);
     if (Number.isFinite(numeric)) return numeric;
   }
-  if (inventoryType === 0) return TOKEN_PRICE;
+  if (inventoryType === 0) return prices.tokenPrice;
   if (inventoryType === undefined) return undefined;
-  return SLOT_PRICE[inventoryType];
+  return prices.slotPrices[inventoryType];
 }
 
 function parseReceivedAt(value: string | undefined): number | undefined {
@@ -148,7 +181,8 @@ export function creditsFor(raider: RaiderInput): number {
 export function computeRaider(
   raider: RaiderInput,
   notes: Map<number, ItemNote>,
-  now: number
+  now: number,
+  prices: PriceConfig = DEFAULT_PRICES
 ): RaiderStanding {
   const credits = creditsFor(raider);
   const ep = Math.min(EP_CAP, Math.round(EP_PER_CREDIT * credits));
@@ -161,7 +195,7 @@ export function computeRaider(
   for (const receipt of raider.received || []) {
     const at = parseReceivedAt(receipt.received_at);
     if (at === undefined || at < cutoff) continue;
-    const price = priceFor(receipt.inventory_type, notes.get(receipt.item_id));
+    const price = priceFor(receipt.inventory_type, notes.get(receipt.item_id), prices);
     if (price === undefined) {
       unpricedItemIds.push(receipt.item_id);
       continue;
@@ -188,10 +222,11 @@ export function computeRaider(
 export function computeStandings(
   raiders: RaiderInput[],
   notes: Map<number, ItemNote>,
-  now: number
+  now: number,
+  prices: PriceConfig = DEFAULT_PRICES
 ): RaiderStanding[] {
   return raiders
-    .map((r) => computeRaider(r, notes, now))
+    .map((r) => computeRaider(r, notes, now, prices))
     .sort((a, b) => b.pr - a.pr || a.name.localeCompare(b.name));
 }
 
