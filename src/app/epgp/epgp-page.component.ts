@@ -1,0 +1,77 @@
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { catchError, forkJoin, of } from 'rxjs';
+import {
+  buildImportPayload,
+  computeStandings,
+  ItemNote,
+  parseItemNotesCsv,
+  RaiderInput,
+  RaiderStanding,
+} from './epgp.math';
+
+/**
+ * EPGP standings for WoW Forever (ADR 0003).
+ * Read-only: computes EP/GP/PR from TMB assets and emits the /clm import payload.
+ */
+@Component({
+  selector: 'app-epgp-page',
+  templateUrl: './epgp-page.component.html',
+  styleUrls: ['./epgp-page.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Default,
+  imports: [],
+})
+export class EpgpPageComponent implements OnInit {
+  standings: RaiderStanding[] = [];
+  imported = '';
+  payload = '';
+  unpricedCount = 0;
+  copyState = 'Copy import JSON';
+  loading = true;
+  error = '';
+
+  constructor(private http: HttpClient) {}
+
+  ngOnInit(): void {
+    const noCache = { headers: { 'Cache-Control': 'no-cache, no-store' } };
+    forkJoin({
+      data: this.http.get<{ data: RaiderInput[]; imported: string }>(
+        'assets/tmb-data.json',
+        noCache
+      ),
+      notes: this.http
+        .get('assets/tmb-item-notes.csv', { ...noCache, responseType: 'text' })
+        .pipe(catchError(() => of(''))),
+    }).subscribe({
+      next: ({ data, notes }) => {
+        const raiders = (data?.data || []).filter(
+          (r: any) => r.is_alt === 0 && r.raid_group_id > 0
+        );
+        const noteMap: Map<number, ItemNote> = parseItemNotesCsv(notes || '');
+        this.standings = computeStandings(raiders, noteMap, Date.now());
+        this.unpricedCount = this.standings.reduce(
+          (n, s) => n + s.unpricedItemIds.length,
+          0
+        );
+        this.payload = JSON.stringify(buildImportPayload(this.standings), null, 2);
+        this.imported = data?.imported || '';
+        this.loading = false;
+      },
+      error: (err) => {
+        this.error = `Could not load TMB snapshot: ${err?.message || err}`;
+        this.loading = false;
+      },
+    });
+  }
+
+  copyPayload(): void {
+    navigator.clipboard?.writeText(this.payload).then(
+      () => (this.copyState = 'Copied'),
+      () => (this.copyState = 'Copy failed')
+    );
+  }
+
+  prClass(pr: number): string {
+    return pr >= 8 ? 'tag is-success' : pr >= 4 ? 'tag is-warning' : 'tag is-danger';
+  }
+}

@@ -1,0 +1,70 @@
+<section class="epgp">
+  <h1 class="title is-4">EPGP standings</h1>
+
+  @if (loading) {
+    <p>Loading TMB snapshot…</p>
+  } @else if (error) {
+    <div class="notification is-danger">{{ error }}</div>
+  } @else {
+    <div class="epgp-meta">
+      <span>Snapshot imported: <strong>{{ imported || 'unknown' }}</strong></span>
+      <span>Raiders: <strong>{{ standings.length }}</strong></span>
+      <span
+        >Window: <strong>35 days</strong> · EP cap
+        <strong>1000</strong> · GP floor <strong>100</strong></span
+      >
+    </div>
+
+    @if (unpricedCount > 0) {
+      <div class="notification is-warning">
+        {{ unpricedCount }} receipt(s) inside the window have no known slot
+        price — they were charged 0 GP. Add an officer note override in TMB.
+      </div>
+    }
+
+    <div class="buttons">
+      <button class="button is-link" (click)="copyPayload()">
+        {{ copyState }}
+      </button>
+    </div>
+    <details class="epgp-payload">
+      <summary>Import payload preview</summary>
+      <pre>{{ payload }}</pre>
+    </details>
+
+    <div class="table-container">
+      <table class="table is-fullwidth is-striped is-hoverable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Raider</th>
+            <th>Class</th>
+            <th class="has-text-right">Credits</th>
+            <th class="has-text-right">EP</th>
+            <th class="has-text-right">GP</th>
+            <th class="has-text-right">PR</th>
+            <th class="has-text-right">Items (35d)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (raider of standings; track raider.name; let i = $index) {
+            <tr>
+              <td>{{ i + 1 }}</td>
+              <td><strong>{{ raider.name }}</strong></td>
+              <td>{{ raider.className }}</td>
+              <td class="has-text-right">{{ raider.credits }}</td>
+              <td class="has-text-right">{{ raider.ep }}</td>
+              <td class="has-text-right">{{ raider.gp }}</td>
+              <td class="has-text-right">
+                <span [class]="prClass(raider.pr)"
+                  >{{ raider.pr.toFixed(2) }}</span
+                >
+              </td>
+              <td class="has-text-right">{{ raider.pricedItems }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

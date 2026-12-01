@@ -1,0 +1,103 @@
+/**
+ * Runnable self-check for EPGP math. No test framework:
+ *   node scripts/epgp-selfcheck.ts
+ */
+import assert from 'node:assert';
+import {
+  buildImportPayload,
+  computeStandings,
+  parseItemNotesCsv,
+  priceFor,
+  SLOT_PRICE,
+  TOKEN_PRICE,
+  WINDOW_DAYS,
+} from '../src/app/epgp/epgp.math.ts';
+
+const DAY = 24 * 60 * 60 * 1000;
+const now = Date.parse('2026-11-25T20:00:00Z');
+const daysAgo = (d: number) =>
+  new Date(now - d * DAY).toISOString().replace('T', ' ').slice(0, 19);
+
+// --- price resolution ---
+assert.equal(priceFor(9, undefined), 10, 'bracers');
+assert.equal(priceFor(17, undefined), 200, 'two-hand');
+assert.equal(priceFor(0, undefined), TOKEN_PRICE, 'tier token');
+assert.equal(priceFor(12, undefined), 100, 'trinket');
+assert.equal(priceFor(99, undefined), undefined, 'unknown slot is unpriced');
+assert.equal(SLOT_PRICE[11], 75, 'ring');
+
+const notes = parseItemNotesCsv(
+  [
+    'name,id,instance_name,source_name,guild_note,prio_note,officer_note,tier,tier_label,created_at,updated_at',
+    '"Atiesh, Greatstaff of the Guardian",22632,Naxxramas,Kel\'Thuzad,,,,,,,',
+    '"Splinter of Atiesh",22726,Naxxramas,Trash,,,free,,,,',
+    '"Wartorn Cloth Scrap",22376,Naxxramas,Trash,,,250,,,,',
+  ].join('\n')
+);
+assert.equal(notes.get(22726)?.officerNote, 'free', 'quoted names parsed, column 6 kept');
+assert.equal(priceFor(0, notes.get(22726)), 0, 'free override');
+assert.equal(priceFor(0, notes.get(22376)), 250, 'numeric override beats token price');
+assert.equal(notes.has(22632), true, 'name containing a comma parses to its id');
+
+// --- window + EP/GP ---
+const raiders = [
+  {
+    name: 'Veteran',
+    class: 'Warrior',
+    attendance_percentage: 1,
+    raid_count: 10,
+    received: [
+      { item_id: 100, inventory_type: 17, received_at: daysAgo(34) }, // 200, in
+      { item_id: 101, inventory_type: 9, received_at: daysAgo(36) }, // 10, out
+      { item_id: 100, inventory_type: 17, received_at: daysAgo(WINDOW_DAYS) }, // boundary: in
+    ],
+  },
+  {
+    name: 'Capped',
+    class: 'Mage',
+    attendance_percentage: 1,
+    raid_count: 12,
+    received: [{ item_id: 22376, inventory_type: 0, received_at: daysAgo(1) }], // 250 via note
+  },
+  {
+    name: 'Unpriced',
+    class: 'Rogue',
+    attendance_percentage: 0.5,
+    raid_count: 3,
+    received: [{ item_id: 555, inventory_type: 99, received_at: daysAgo(2) }],
+  },
+];
+
+const standings = computeStandings(raiders as never, notes, now);
+const byName = Object.fromEntries(standings.map((s) => [s.name, s]));
+
+assert.equal(byName['Veteran'].ep, 1000, 'full attendance at 10 credits');
+assert.equal(byName['Veteran'].gp, 100 + 200 + 200, 'receipts inside window only');
+assert.equal(byName['Veteran'].pr, 2, 'PR = 1000 / 500');
+assert.equal(byName['Capped'].ep, 1000, 'EP capped at 1000');
+assert.equal(byName['Capped'].gp, 350, 'officer note price applied');
+assert.deepEqual(byName['Unpriced'].unpricedItemIds, [555], 'unknown slot surfaced');
+assert.equal(byName['Unpriced'].gp, 100, 'unpriced receipts do not charge');
+assert.equal(byName['Unpriced'].ep, 150, 'half credit: 0.5 x 3 x 100');
+assert.deepEqual(
+  standings.map((s) => s.name),
+  ['Unpriced', 'Veteran', 'Capped'].sort((a, b) => (byName[b].pr - byName[a].pr) || a.localeCompare(b)),
+  'sorted by PR descending'
+);
+
+// --- payload shape (CLM GenericImport) ---
+const payload = buildImportPayload(standings, 'Main') as any;
+const roster = payload.standings.roster[0];
+assert.equal(roster.name, 'Main');
+assert.equal(roster.type, 1, 'EPGP');
+assert.equal(roster.config.minGP, 100);
+assert.equal(roster.config.dynamicValue, false);
+assert.equal(roster.standings.player.length, 3);
+for (const player of roster.standings.player) {
+  assert.equal(typeof player.name, 'string');
+  assert.equal(typeof player.class, 'string');
+  assert.equal(typeof player.points, 'number');
+  assert.equal(typeof player.spent, 'number');
+}
+
+console.log('epgp math self-check passed');
