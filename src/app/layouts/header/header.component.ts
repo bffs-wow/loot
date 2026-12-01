@@ -11,13 +11,11 @@ import {
   faUsers,
   faObjectGroup,
   faCog,
-  faDownload,
 } from '@fortawesome/free-solid-svg-icons';
 import { LootListFacadeService } from 'src/app/loot-list/loot-list.facade';
 import { environment } from 'src/environments/environment';
 import { ZoneService } from 'src/app/zone/zone.service';
 import { Raider } from 'src/app/tmb/models/tmb.interface';
-import { GargulService } from 'src/app/gargul/gargul.service';
 import { RouterLink } from '@angular/router';
 import { NgClass, AsyncPipe } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -42,7 +40,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
   faChartLine = faChartLine;
   faUsers = faUsers;
   faCog = faCog;
-  faDownload = faDownload;
 
   autoUpdate = false;
   isActive = false;
@@ -50,8 +47,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     public state: StateService,
     public zoneService: ZoneService,
     public lootListFacade: LootListFacadeService,
-    private fb: FormBuilder,
-    private gargulService: GargulService
+    private fb: FormBuilder
   ) { }
 
   ngOnInit(): void {
@@ -97,9 +93,5 @@ export class HeaderComponent implements OnInit, OnDestroy {
       'selectedRaider'
     ) as FormControl<Raider>;
     raiderControl.setValue(null);
-  }
-
-  gargulExport() {
-    this.gargulService.export().subscribe();
   }
 }

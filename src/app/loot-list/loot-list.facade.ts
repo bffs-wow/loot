@@ -66,15 +66,6 @@ export class LootListFacadeService {
     );
   }
 
-  getAllRankedLootGroups(): Observable<LootGroup[]> {
-    return this.allRankedLoot$.pipe(
-      map((rankings) => {
-        // build iterable / sortable groups by points
-        return this.groupAndSort(rankings);
-      })
-    );
-  }
-
   /**
    * Takes all eligible loot across all raiders who want an item.
    * Groups by point values and sorts highest to lowest.
