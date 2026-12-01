@@ -15,10 +15,20 @@
       >
     </div>
 
-    @if (unpricedCount > 0) {
+    @if (unpriced.length > 0) {
       <div class="notification is-warning">
-        {{ unpricedCount }} receipt(s) inside the window have no known slot
-        price — they were charged 0 GP. Add an officer note override in TMB.
+        <p>
+          {{ unpriced.length }} receipt(s) inside the window have no known slot
+          price and were charged 0 GP. Add an officer note override in TMB, or
+          fix the slot table in <code>epgp-prices.json</code>.
+        </p>
+        <ul>
+          @for (u of unpriced; track u.raider + u.itemId) {
+            <li>
+              {{ u.raider }} — item {{ u.itemId }} ({{ u.slot }})
+            </li>
+          }
+        </ul>
       </div>
     }
 

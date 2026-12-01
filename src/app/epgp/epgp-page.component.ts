@@ -28,7 +28,7 @@ export class EpgpPageComponent implements OnInit {
   standings: RaiderStanding[] = [];
   imported = '';
   payload = '';
-  unpricedCount = 0;
+  unpriced: { raider: string; itemId: number; slot: string }[] = [];
   copyState = 'Copy import JSON';
   prices: PriceConfig = DEFAULT_PRICES;
   loading = true;
@@ -62,9 +62,8 @@ export class EpgpPageComponent implements OnInit {
           Date.now(),
           this.prices
         );
-        this.unpricedCount = this.standings.reduce(
-          (n, s) => n + s.unpricedItemIds.length,
-          0
+        this.unpriced = this.standings.flatMap((s) =>
+          s.unpriced.map((u) => ({ raider: s.name, ...u }))
         );
         this.payload = JSON.stringify(buildImportPayload(this.standings), null, 2);
         this.imported = data?.imported || '';

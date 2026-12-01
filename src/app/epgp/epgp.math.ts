@@ -19,33 +19,97 @@ export interface PriceConfig {
 }
 
 /**
+ * English slot names for WoW `inventory_type` ids, so the price table reads
+ * unambiguously (which number is "belt"? which is "chest"?).
+ *
+ *   0  = tier token / quest starter / non-equippable ("Onyxia's head")
+ *   1  = head        (helm)
+ *   2  = neck
+ *   3  = shoulder
+ *   5  = chest
+ *   6  = waist       (belt)
+ *   7  = legs        (pants)
+ *   8  = feet        (boots)
+ *   9  = wrist       (bracers)
+ *   10 = hands       (gloves)
+ *   11 = finger      (ring)
+ *   12 = trinket
+ *   13 = one-hand weapon  (incl. daggers, fist weapons)
+ *   14 = shield
+ *   15 = ranged      (bow, gun, wand)
+ *   16 = back        (cloak)
+ *   17 = two-hand weapon
+ *   20 = robe        (chest variant used by cloth)
+ *   21 = main-hand weapon
+ *   22 = off-hand weapon
+ *   23 = holdable    (off-hand frill)
+ *   26 = relic       (libram, idol, totem, sigil)
+ *
+ * Ids not listed (4 shirt, 18 bag, 19 tabard, ...) are not raid loot and have
+ * no price; a receipt carrying one is surfaced as unpriced rather than free.
+ */
+export const SLOT_NAMES: Record<number, string> = {
+  0: 'token / quest item',
+  1: 'head',
+  2: 'neck',
+  3: 'shoulder',
+  5: 'chest',
+  6: 'waist (belt)',
+  7: 'legs',
+  8: 'feet (boots)',
+  9: 'wrist (bracers)',
+  10: 'hands (gloves)',
+  11: 'finger (ring)',
+  12: 'trinket',
+  13: 'one-hand',
+  14: 'shield',
+  15: 'ranged',
+  16: 'back (cloak)',
+  17: 'two-hand',
+  20: 'robe (chest)',
+  21: 'main-hand',
+  22: 'off-hand',
+  23: 'holdable',
+  26: 'relic (libram)',
+};
+
+export function slotName(inventoryType: number | undefined): string {
+  if (inventoryType === undefined) return 'unknown slot';
+  return SLOT_NAMES[inventoryType] || `inventory_type ${inventoryType}`;
+}
+
+/**
  * Fallback price table, used when assets/epgp-prices.json is missing.
  * The live table lives in that asset so officers can change it without a build.
+ *
+ * Prices follow the published list: chase/two-hand 200, trinket/one-hand/
+ * ranged 100, ring/token 75, neck/chest 50, head/legs/shoulder 40,
+ * hands/feet 30, waist/back/relic 20, wrist 10.
  */
 export const DEFAULT_PRICES: PriceConfig = {
   tokenPrice: 75,
   slotPrices: {
-    1: 40, // head
+    1: 40, // head (helm)
     2: 50, // neck
     3: 40, // shoulder
     5: 50, // chest
-    6: 20, // waist
-    7: 40, // legs
-    8: 30, // feet
-    9: 10, // wrist
-    10: 30, // hands
-    11: 75, // finger
+    6: 20, // waist (belt)
+    7: 40, // legs (pants)
+    8: 30, // feet (boots)
+    9: 10, // wrist (bracers)
+    10: 30, // hands (gloves)
+    11: 75, // finger (ring)
     12: 100, // trinket
-    13: 100, // one-hand
+    13: 100, // one-hand weapon
     14: 100, // shield
-    15: 100, // ranged
-    16: 20, // back / cloak
-    17: 200, // two-hand
-    20: 50, // robe
-    21: 100, // main-hand
-    22: 100, // off-hand
-    23: 100, // holdable
-    26: 20, // relic / libram
+    15: 100, // ranged (bow/gun/wand)
+    16: 20, // back (cloak)
+    17: 200, // two-hand weapon
+    20: 50, // robe (chest, cloth)
+    21: 100, // main-hand weapon
+    22: 100, // off-hand weapon
+    23: 100, // holdable (off-hand frill)
+    26: 20, // relic (libram/idol/totem/sigil)
   },
 };
 
@@ -100,7 +164,14 @@ export interface RaiderStanding {
   gp: number;
   pr: number;
   pricedItems: number;
-  unpricedItemIds: number[];
+  /** Receipts inside the window whose slot has no price; charged 0 and surfaced. */
+  unpriced: UnpricedReceipt[];
+}
+
+export interface UnpricedReceipt {
+  itemId: number;
+  inventoryType?: number;
+  slot: string;
 }
 
 /** Minimal CSV reader: quoted fields may contain commas. */
@@ -190,14 +261,18 @@ export function computeRaider(
   const cutoff = now - WINDOW_DAYS * 24 * 60 * 60 * 1000;
   let spent = 0;
   let pricedItems = 0;
-  const unpricedItemIds: number[] = [];
+  const unpriced: UnpricedReceipt[] = [];
 
   for (const receipt of raider.received || []) {
     const at = parseReceivedAt(receipt.received_at);
     if (at === undefined || at < cutoff) continue;
     const price = priceFor(receipt.inventory_type, notes.get(receipt.item_id), prices);
     if (price === undefined) {
-      unpricedItemIds.push(receipt.item_id);
+      unpriced.push({
+        itemId: receipt.item_id,
+        inventoryType: receipt.inventory_type,
+        slot: slotName(receipt.inventory_type),
+      });
       continue;
     }
     spent += price;
@@ -215,7 +290,7 @@ export function computeRaider(
     gp,
     pr,
     pricedItems,
-    unpricedItemIds,
+    unpriced,
   };
 }
 

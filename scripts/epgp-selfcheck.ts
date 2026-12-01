@@ -95,7 +95,8 @@ assert.equal(byName['Veteran'].gp, 100 + 200 + 200, 'receipts inside window only
 assert.equal(byName['Veteran'].pr, 2, 'PR = 1000 / 500');
 assert.equal(byName['Capped'].ep, 1000, 'EP capped at 1000');
 assert.equal(byName['Capped'].gp, 350, 'officer note price applied');
-assert.deepEqual(byName['Unpriced'].unpricedItemIds, [555], 'unknown slot surfaced');
+assert.equal(byName['Unpriced'].unpriced.length, 1, 'unknown slot surfaced');
+assert.equal(byName['Unpriced'].unpriced[0].slot, 'inventory_type 99', 'slot name reported');
 assert.equal(byName['Unpriced'].gp, 100, 'unpriced receipts do not charge');
 assert.equal(byName['Unpriced'].ep, 150, 'half credit: 0.5 x 3 x 100');
 assert.deepEqual(
