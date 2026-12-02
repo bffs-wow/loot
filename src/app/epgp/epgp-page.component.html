@@ -1,0 +1,121 @@
+<section class="epgp">
+  <h1 class="title is-4">EPGP standings</h1>
+
+  @if (loading) {
+    <p>Loading TMB snapshot…</p>
+  } @else if (error) {
+    <div class="notification is-danger">{{ error }}</div>
+  } @else {
+    <div class="epgp-meta">
+      <span>Snapshot imported: <strong>{{ imported || 'unknown' }}</strong></span>
+      <span>Raiders: <strong>{{ standings.length }}</strong></span>
+      <span
+        >Window: <strong>35 days</strong> · EP cap
+        <strong>1000</strong> · GP floor <strong>100</strong></span
+      >
+    </div>
+
+    @if (unpriced.length > 0) {
+      <div class="notification is-warning">
+        <p>
+          {{ unpriced.length }} receipt(s) inside the window have no known slot
+          price and were charged 0 GP. Add an officer note override in TMB, or
+          fix the slot table in <code>epgp-prices.json</code>.
+        </p>
+        <ul>
+          @for (u of unpriced; track u.raider + u.itemId) {
+            <li>
+              {{ u.raider }} — item {{ u.itemId }} ({{ u.slot }})
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    <div class="buttons">
+      <button class="button is-link" (click)="copyPayload()">
+        {{ copyState }}
+      </button>
+    </div>
+    <details class="epgp-payload">
+      <summary>Import payload preview</summary>
+      <pre>{{ payload }}</pre>
+    </details>
+
+    <details class="epgp-overrides">
+      <summary>
+        CLM item value overrides — {{ overrideRows.length }} item(s) with an
+        officer-note price
+      </summary>
+
+      @if (overrideRows.length === 0) {
+        <p>
+          No item has a price override in the TMB item notes, so CLM needs no
+          item value overrides: the roster's default slot values cover
+          everything.
+        </p>
+      } @else {
+        <ol class="epgp-overrides-steps">
+          <li>In game run <code>/clm importcsv</code> — the «Import CSV» window opens.</li>
+          <li>Copy the CSV below into <em>Input CSV Item value override data</em>.</li>
+          <li>Pick the <em>Roster</em>, then press <em>Import CSV</em>.</li>
+          <li>
+            Check the «Success (n)» line matches {{ overrideRows.length }} item(s).
+            A row whose id is unknown to the client is skipped with an
+            «Unknown Item» warning.
+          </li>
+        </ol>
+
+        <ul class="epgp-overrides-list">
+          @for (row of overrideRows; track row.id) {
+            <li>{{ row.name }} ({{ row.id }}) — {{ row.price }} GP</li>
+          }
+        </ul>
+
+        <div class="buttons">
+          <button class="button is-link is-light" (click)="copyOverrides()">
+            {{ overrideCopyState }}
+          </button>
+        </div>
+        <pre class="epgp-overrides-csv">{{ overrideCsv }}</pre>
+      }
+    </details>
+
+    <div class="table-container">
+      <table class="table is-fullwidth is-striped is-hoverable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Raider</th>
+            <th>Class</th>
+            <th class="has-text-right">Credits</th>
+            <th class="has-text-right">EP</th>
+            <th class="has-text-right">GP</th>
+            <th class="has-text-right">PR</th>
+            <th class="has-text-right">Charged (35d)</th>
+            <th class="has-text-right">Free (35d)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (raider of standings; track raider.name; let i = $index) {
+            <tr>
+              <td>{{ i + 1 }}</td>
+              <td><strong>{{ raider.name }}</strong></td>
+              <td>{{ raider.className }}</td>
+              <td class="has-text-right">{{ raider.credits }}</td>
+              <td class="has-text-right">{{ raider.ep }}</td>
+              <td class="has-text-right">{{ raider.gp }}</td>
+              <td class="has-text-right">
+                <span [class]="prClass(raider.pr)"
+                  >{{ raider.pr.toFixed(2) }}</span
+                >
+              </td>
+              <td class="has-text-right">{{ raider.pricedItems }}</td>
+              <td class="has-text-right">{{ raider.freeItems }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
