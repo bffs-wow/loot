@@ -69,6 +69,47 @@ Two constraints come from the fact that CLM has no server:
 
 Raid groups in a *different guild* are not covered by the guild channel; that case needs CLM's cross-guild sync (whisper tunneling) and is out of scope here.
 
+## One-time setup, screen by screen
+
+The standings import applies **roster configuration** (it calls `SetRosterConfiguration` for every key in the payload), creates the roster and profiles, and sets EP/GP. It therefore covers: point type, `minGP`, `hardCap`, `weeklyCap`, `dynamicValue`, `roundDecimals`, `roundPR`, `basePoints`, `baseSpent`, profiles, and every raider's EP/GP.
+
+Everything below is *not* reachable from the import and must be done once by hand. Nothing else needs configuring — CLM's automatic point awards (boss kill, on-time, raid completion, interval bonuses) default to **off**, `tax` and `minimumPoints` default to 0, and decay is a manual action, not a setting.
+
+### 1. Guild Control (WoW UI, not the addon)
+
+Give the officer rank the **Assistant** or **Manager** guild-rank flag. CLM's trust check is `ACL:IsTrusted()` = `ASSISTANT` or above, and both importers are gated on it — without the rank, `/clm importgeneric` and `/clm importcsv` do not appear at all.
+
+### 2. CLM → Options → Roster → **Default slot values**
+
+The one screen the import cannot fill. For each inventory slot, set the price in the **Base** field and leave the other four tiers at 0; award actions are then mapped to `Award for Base` so the tier never varies. Values here drive the live charge when Gargul awards.
+
+### 3. CLM → Integrations → **Gargul Integration**
+
+- Toggle **on** — otherwise an award in Gargul does nothing in CLM.
+- Six dropdowns. Defaults are `None`, so all six must be set:
+  - `Reserved MS`, `Regular MS`, `Prioritized MS` → **Award for Base**
+  - `Reserved OS`, `Regular OS`, `Prioritized OS` → **Award for Free**
+
+Any OS case left on a priced value charges an off-spec raider GP.
+
+### 4. CLM → Integrations → **Export**
+
+Leave CLM's own export unused. In particular never select the `TMB` format: Gargul is the only TMB loot writer.
+
+### 5. Gargul → `/gl export` → format
+
+Set the export format to **TMB** (persists). Without it the CSV has no `offspec` column and TMB records every award as main-spec, so the site charges full price for off-spec loot.
+
+### 6. TMB
+
+- Attendance period = 5 weeks (this *is* the EP window).
+- Item notes: `officer_note` = price override or `free`.
+- Habits, not settings: 0.5 credit for late/early/unprepared; standby earns full credit.
+
+### 7. Importer and site
+
+See the table below — export URLs, item-notes publication, cron jobs, `tmbBaseUrl`, `currentRaids`, and the price asset.
+
 ## One-time setup
 
 | Where | Setting |
