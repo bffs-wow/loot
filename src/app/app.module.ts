@@ -8,7 +8,6 @@ import { AppComponent } from './app.component';
 import { LayoutsModule } from './layouts/layouts.module';
 import { DashboardComponent } from './dashboard/dashboard.component';
 
-import { LootListComponent } from './loot-list/loot-list.component';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { ItemPageComponent } from './item-page/item-page.component';
 import { RaiderPageComponent } from './raider-page/raider-page.component';
@@ -21,7 +20,6 @@ import { AdminPageComponent } from './admin-page/admin-page.component';
   declarations: [
     AppComponent,
     DashboardComponent,
-    LootListComponent,
     ItemPageComponent,
     RaiderPageComponent,
     RosterPageComponent,

@@ -5,7 +5,6 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { ItemPageComponent } from './item-page/item-page.component';
 import { RaiderPageComponent } from './raider-page/raider-page.component';
 import { RosterPageComponent } from './roster-page/roster-page.component';
-import { ItemGroupPageComponent } from './item-group-page/item-group-page.component';
 import { EpgpPageComponent } from './epgp/epgp-page.component';
 
 const routes: Routes = [
@@ -23,21 +22,12 @@ const routes: Routes = [
     component: ItemPageComponent,
   },
   {
-    path: 'item-group/:itemGroupName',
-    component: ItemGroupPageComponent,
-  },
-  {
     path: 'raider/:name',
     component: RaiderPageComponent,
   },
   {
     path: 'zone',
     loadChildren: () => import('./zone/zone.module').then((m) => m.ZoneModule),
-  },
-  {
-    path: 'statistics',
-    loadChildren: () =>
-      import('./statistics/statistics.module').then((m) => m.StatisticsModule),
   },
   {
     path: 'epgp',

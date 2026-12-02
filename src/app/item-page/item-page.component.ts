@@ -28,13 +28,6 @@ import { ZonePipe } from '../shared-components/zone-pipe/zone.pipe';
 export class ItemPageComponent implements OnInit, OnDestroy {
   private destroyed$ = new Subject();
   item$: Observable<CsvItem>;
-  itemToGroupRedirects = {
-    105866: 't16-prot-tokens',
-    105867: 't16-conq-tokens',
-    105868: 't16-vanq-tokens',
-    105856: 'echoes-of-war',
-  }
-
   tradeInItem$: Observable<CsvItem | null>;
 
   recentRecipients$: Observable<LootReceipt[]>;
@@ -59,15 +52,7 @@ export class ItemPageComponent implements OnInit, OnDestroy {
     ]).pipe(
       map(([params, allitems]) =>
         allitems.find((l) => l.id === parseInt(params.id))
-      ),
-      tap(item => {
-        if (item && this.itemToGroupRedirects[item.id]) {
-          setTimeout(() => {
-            this.router.navigate(['item-group', this.itemToGroupRedirects[item.id]])
-
-          }, 1500)
-        }
-      })
+      )
     );
 
     this.recentRecipients$ = combineLatest([
