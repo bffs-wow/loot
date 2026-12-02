@@ -242,6 +242,28 @@ itemId,base,small,medium,large,max
 
 That way a mis-mapped award case cannot charge a different amount. Every override must also exist on the site side (`epgp-prices.json` or an `officer_note`), or live and imported GP diverge until the next import.
 
+## Multi-stage items (legendaries)
+
+A legendary is charged **once, on the final object**, not per component. Components are free, so a raider is never billed for progress toward a reward they may not finish — and, more importantly, component charges would expire out of the 35-day window long before the legendary lands, hiding the cost entirely.
+
+Implementation is data-only; no code path changes:
+
+| Item | Id | `officer_note` |
+|---|---|---|
+| Splinter of Atiesh (component ×40) | 22726 | `free` |
+| Atiesh, Greatstaff of the Guardian (final) | 22630 / 22631 / 22632 | `200` |
+| Bindings of the Windseeker (left / right) | 18563 / 18564 | `free` |
+| Thunderfury, Blessed Blade of the Windseeker (final) | 19019 | `200` |
+| Eye of Sulfuras (component) | 17204 | `free` |
+| Sulfuron Ingot (component) | 17203 | `free` |
+| Sulfuras, Hand of Ragnaros (final) | 17182 | `200` |
+
+Recipient selection for legendaries is a loot-council call; the 200 GP charge still applies, so an LC award does not bypass cost.
+
+Both sides read the same notes: the site prices the receipt from `officer_note`, and **Copy override CSV** on `/epgp` emits the matching `/clm importcsv` rows (0 for components, 200 for the final object), so the live charge and the imported GP agree.
+
+Tier tokens are a different case and are *not* free: the token is the priced item (75), and the piece it is exchanged for carries no receipt.
+
 ## Failure table
 
 | Symptom | Cause | Fix |

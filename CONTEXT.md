@@ -74,6 +74,10 @@ _Avoid_: Upgrade, drop, loot
 An item awarded at 0 GP; recorded as received but does not affect PR.
 _Avoid_: Rot, greed, transmog
 
+**Component Item**:
+An item that only has value as part of a multi-stage reward (splinter, binding, eye); always a Free Item, since the finished legendary is charged instead.
+_Avoid_: Reagent, fragment price
+
 **Off-Spec Award**:
 Any award flagged off-spec in Gargul or TMB (`pivot.is_offspec = 1`); always a Free Item.
 _Avoid_: Minor upgrade, sidegrade, OS bid
