@@ -145,7 +145,15 @@ Set the export format to **TMB** (persists). Without it the CSV has no `offspec`
 - Item notes: `officer_note` = price override or `free`.
 - Habits, not settings: 0.5 credit for late/early/unprepared; standby earns full credit.
 
-### 7. Importer and site
+### 7. Deploying the site
+
+`npm run deploy` runs `predeploy`, which copies the published `tmb-data.json` and `tmb-item-notes.csv` from the gh-pages branch back into `src/assets/` before building. This matters because the build copies `src/assets/` into `dist/`, so a plain deploy would overwrite the importer's latest snapshot with whatever was last committed.
+
+- The repo is public, so the fetch needs no credentials. Discord auth is only used by tmb-import when it scrapes TMB.
+- The fetch failing aborts the deploy: publishing a page whose data file is missing is worse than not deploying.
+- Never run `ng deploy` directly; it skips the guard.
+
+### 8. Importer and site
 
 See the table below — export URLs, item-notes publication, cron jobs, `tmbBaseUrl`, `currentRaids`, and the price asset.
 
@@ -276,7 +284,7 @@ Tier tokens are a different case and are *not* free: the token is the priced ite
 | Wrong amount charged | missing slot price, missing item override, or award cases mapped to different tiers | fix price / mapping |
 | CLM and site GP disagree | live charges between imports | expected; import resets to windowed GP |
 | Site `/epgp` shows unpriced receipts | slot id absent from `epgp-prices.json` | add the slot or an `officer_note` override |
-| Site data silently old | `npm run deploy` overwrote gh-pages assets with the repo copy | re-run the importer after any deploy |
+| Site data silently old | deploy ran without the guard (e.g. `ng deploy` directly) | use `npm run deploy`, which refreshes assets from gh-pages first; then re-run the importer if needed |
 
 ## Hard guards
 
