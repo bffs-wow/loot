@@ -53,37 +53,6 @@
                   [routerLink]="['/item', item.id]"
                         >{{ item.name }}</a
                         >&nbsp;&nbsp;
-                        @if (
-                          getNextRecipient(item) | async; as recipientGrp) {
-                          &nbsp;
-                          @if (noneListed(recipientGrp)) {
-                            <small
-                              class="is-size-6 has-text-warning"
-                              >
-                              <abbr
-                                title="All of these raiders did not list the item, but are still eligible."
-                                >
-                                <fa-icon [icon]="faExclamationTriangle"></fa-icon>
-                                Unlisted
-                              </abbr>
-                            </small>
-                          }
-                          &nbsp;
-                          <div class="tags pt-1">
-                            @for (recipient of recipientGrp; track recipient) {
-                              <span
-                                class="tag is-black"
-                                >
-                                <a [routerLink]="['/raider', recipient.raider.name]">
-                                  {{ recipient.raider.name }}
-                                </a>
-                                &nbsp;
-                              </span>
-                            }
-                          </div>
-                        } @else {
-                          <small>No Rankings.</small>
-                        }
                       </div>
                     </div>
                   </article>

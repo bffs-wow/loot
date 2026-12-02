@@ -14,19 +14,6 @@
               />&nbsp;{{ raider.class }} - {{ raider.spec }} &nbsp;
               <fa-icon [icon]="getArchetypeIcon(raider.archetype)"></fa-icon>
               <br />
-              @if (listProgress) {
-                <div class="has-text-centered mt-2">
-                  <progress
-                    class="progress mb-0"
-                    max="100"
-                    [value]="listProgress.progress || 0"
-                  ></progress>
-                  <span class="has-text-centered is-size-5 is-grey-light"
-                    >List Progress: {{ listProgress.rankingsReceived }} /
-                    {{ listProgress.rankings }}</span
-                    >
-                </div>
-              }
             </h2>
             <div class="tabs is-toggle is-medium">
               <ul>
@@ -57,7 +44,6 @@
         <div class="columns">
           <div class="column is-5">
             <div class="box">
-              <app-loot-list [raider]="raider" [noRouteLink]="true"></app-loot-list>
             </div>
           </div>
           <div class="column is-4">

@@ -3,7 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { StateService } from '../state/state.service';
 import { LootListFacadeService } from '../loot-list/loot-list.facade';
 import { Observable, combineLatest } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 
 import {
   faChartLine,
@@ -13,14 +13,12 @@ import {
   faShieldAlt,
 } from '@fortawesome/free-solid-svg-icons';
 
-import { StatisticsService } from '../statistics/statistics.service';
 import { raiderToWowNameMap } from '../data/raider-to-wow-name';
 import { environment } from 'src/environments/environment';
 import { Raider } from '../tmb/models/tmb.interface';
 import { TmbService } from '../tmb/tmb.service';
 import { NgClass, AsyncPipe, PercentPipe, DatePipe } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { LootListComponent } from '../loot-list/loot-list.component';
 import { WowheadTooltipDirective } from '../shared-components/wowhead-tooltips/wowhead-tooltip.directive';
 
 @Component({
@@ -28,14 +26,13 @@ import { WowheadTooltipDirective } from '../shared-components/wowhead-tooltips/w
     templateUrl: './raider-page.component.html',
     styleUrls: ['./raider-page.component.scss'],
     changeDetection: ChangeDetectionStrategy.Default,
-    imports: [FaIconComponent, LootListComponent, WowheadTooltipDirective, RouterLink, NgClass, AsyncPipe, PercentPipe, DatePipe]
+    imports: [FaIconComponent, WowheadTooltipDirective, RouterLink, NgClass, AsyncPipe, PercentPipe, DatePipe]
 })
 export class RaiderPageComponent implements OnInit {
   raider$: Observable<Raider>;
   faChartLine = faChartLine;
   faShieldAlt = faShieldAlt;
 
-  listProgress = undefined;
   // Wrap in an object to use within *ngIf
   maxAttendancePoints$ = this.state.maxAttendancePoints$.pipe(
     map((points) => ({ points }))
@@ -43,18 +40,12 @@ export class RaiderPageComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private state: StateService,
-    private statisticsService: StatisticsService
+    private state: StateService
   ) {}
 
   ngOnInit(): void {
     this.raider$ = combineLatest([this.route.params, this.state.raiders$]).pipe(
-      map(([params, raiders]) => raiders.find((l) => l.name === params.name)),
-      tap((raider) => {
-        this.listProgress = raider
-          ? this.statisticsService.getRaiderListProgress(raider)
-          : undefined;
-      })
+      map(([params, raiders]) => raiders.find((l) => l.name === params.name))
     );
   }
 
