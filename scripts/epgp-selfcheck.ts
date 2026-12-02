@@ -20,14 +20,37 @@ const daysAgo = (d: number) =>
   new Date(now - d * DAY).toISOString().replace('T', ' ').slice(0, 19);
 
 // --- price resolution ---
-assert.equal(priceFor(9, undefined), 10, 'bracers');
+// official price list
 assert.equal(priceFor(17, undefined), 200, 'two-hand');
-assert.equal(priceFor(0, undefined), DEFAULT_PRICES.tokenPrice, 'tier token');
+assert.equal(priceFor(13, undefined), 130, 'one-hand');
+assert.equal(priceFor(21, undefined), 130, 'main-hand');
+assert.equal(priceFor(15, undefined), 130, 'ranged (bow/gun/crossbow)');
+assert.equal(priceFor(14, undefined), 70, 'shield = off-hand tier');
+assert.equal(priceFor(22, undefined), 70, 'off-hand weapon');
+assert.equal(priceFor(23, undefined), 70, 'held in off-hand');
 assert.equal(priceFor(12, undefined), 100, 'trinket');
-assert.equal(priceFor(26, undefined), 50, 'wand is 50, not a ranged weapon');
+assert.equal(priceFor(11, undefined), 75, 'ring');
+assert.equal(priceFor(2, undefined), 60, 'neck');
+assert.equal(priceFor(1, undefined), 50, 'head');
+assert.equal(priceFor(5, undefined), 50, 'chest');
+assert.equal(priceFor(7, undefined), 50, 'legs');
+assert.equal(priceFor(3, undefined), 40, 'shoulder');
+assert.equal(priceFor(10, undefined), 40, 'hands');
+assert.equal(priceFor(6, undefined), 40, 'waist');
+assert.equal(priceFor(8, undefined), 40, 'feet');
+assert.equal(priceFor(16, undefined), 30, 'cloak');
+assert.equal(priceFor(9, undefined), 10, 'bracers (discounted)');
 assert.equal(priceFor(28, undefined), 20, 'relic');
-assert.equal(priceFor(25, undefined), 50, 'thrown priced with wands');
+assert.equal(priceFor(26, undefined), 65, 'wand is a stat stick');
+assert.equal(priceFor(25, undefined), 65, 'thrown is a stat stick');
+assert.equal(priceFor(0, undefined), DEFAULT_PRICES.tokenPrice, 'tier token');
+assert.equal(priceFor(4, undefined), 0, 'shirt is not raid loot');
 assert.equal(priceFor(99, undefined), undefined, 'unknown slot is unpriced');
+assert.equal(
+  priceFor(21, undefined) + priceFor(22, undefined),
+  priceFor(17, undefined),
+  'MH + OH equals a two-hand'
+);
 assert.equal(DEFAULT_PRICES.slotPrices[11], 75, 'ring');
 
 // --- price table loaded from assets/epgp-prices.json (string keys) ---

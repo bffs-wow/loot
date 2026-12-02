@@ -22,40 +22,47 @@ export interface PriceConfig {
  * English slot names for WoW `inventory_type` ids, so the price table reads
  * unambiguously (which number is "belt"? which is "chest"?).
  *
- *   0  = tier token / quest starter / non-equippable ("Onyxia's head")
- *   1  = head        (helm)
- *   2  = neck
- *   3  = shoulder
- *   5  = chest
- *   6  = waist       (belt)
- *   7  = legs        (pants)
- *   8  = feet        (boots)
- *   9  = wrist       (bracers)
- *   10 = hands       (gloves)
- *   11 = finger      (ring)
- *   12 = trinket
- *   13 = one-hand weapon  (incl. daggers, fist weapons)
- *   14 = shield
- *   15 = ranged      (bow, gun, wand)
- *   16 = back        (cloak)
- *   17 = two-hand weapon
- *   20 = robe        (chest variant used by cloth)
- *   21 = main-hand weapon
- *   22 = off-hand weapon
- *   23 = holdable    (off-hand frill)
- *   25 = thrown      (throwing weapons)
- *   15 = ranged      (bow, gun, crossbow)
- *   26 = ranged right (wand)
- *   28 = relic       (libram, idol, totem, sigil)
+ * Official guild price list (agreed 2026-11). GP in brackets:
  *
- * Ids not listed (4 shirt, 18 bag, 19 tabard, ...) are not raid loot and have
- * no price; a receipt carrying one is surfaced as unpriced rather than free.
+ *   0  = tier token / quest starter / non-equippable   [75]
+ *   1  = head (hat)                                   [50]
+ *   2  = neck                                         [60]
+ *   3  = shoulder                                     [40]
+ *   4  = shirt                                         [0]  not raid loot
+ *   5  = chest                                        [50]
+ *   6  = waist (belt)                                 [40]
+ *   7  = legs (pants)                                 [50]
+ *   8  = feet (boots)                                 [40]
+ *   9  = wrist (bracers)                              [10]  discounted: weak slot
+ *   10 = hands (gloves)                               [40]
+ *   11 = finger (ring)                                [75]
+ *   12 = trinket                                     [100]
+ *   13 = one-hand                                    [130]
+ *   14 = shield                                       [70]  off-hand tier
+ *   15 = ranged (bow, gun, crossbow)                 [130]
+ *   16 = back (cloak)                                 [30]
+ *   17 = two-hand                                    [200]  (MH 130 + OH 70)
+ *   18 = bag                                           [0]
+ *   19 = tabard                                        [0]
+ *   20 = robe (chest variant, cloth)                  [50]
+ *   21 = main-hand                                   [130]
+ *   22 = off-hand weapon                              [70]
+ *   23 = held in off-hand (frill)                     [70]
+ *   24 = ammo                                          [0]
+ *   25 = thrown (stat stick)                          [65]
+ *   26 = wand (stat stick)                            [65]
+ *   27 = quiver                                        [0]
+ *   28 = relic (libram, idol, totem, sigil)           [20]
+ *
+ * Ids absent from this table and from assets/epgp-prices.json (e.g. 99) are
+ * surfaced as unpriced receipts rather than silently free.
  */
 export const SLOT_NAMES: Record<number, string> = {
   0: 'token / quest item',
   1: 'head',
   2: 'neck',
   3: 'shoulder',
+  4: 'shirt',
   5: 'chest',
   6: 'waist (belt)',
   7: 'legs',
@@ -69,12 +76,16 @@ export const SLOT_NAMES: Record<number, string> = {
   15: 'ranged',
   16: 'back (cloak)',
   17: 'two-hand',
+  18: 'bag',
+  19: 'tabard',
   20: 'robe (chest)',
   21: 'main-hand',
   22: 'off-hand',
-  23: 'holdable',
+  23: 'held in off-hand',
+  24: 'ammo',
   25: 'thrown',
   26: 'wand (ranged right)',
+  27: 'quiver',
   28: 'relic (libram)',
 };
 
@@ -94,29 +105,34 @@ export function slotName(inventoryType: number | undefined): string {
 export const DEFAULT_PRICES: PriceConfig = {
   tokenPrice: 75,
   slotPrices: {
-    1: 40, // head (helm)
-    2: 50, // neck
+    1: 50, // head (hat)
+    2: 60, // neck
     3: 40, // shoulder
+    4: 0, // shirt
     5: 50, // chest
-    6: 20, // waist (belt)
-    7: 40, // legs (pants)
-    8: 30, // feet (boots)
-    9: 10, // wrist (bracers)
-    10: 30, // hands (gloves)
+    6: 40, // waist
+    7: 50, // legs (pants)
+    8: 40, // feet
+    9: 10, // wrist (bracers) - discounted on purpose: weak slot
+    10: 40, // hands
     11: 75, // finger (ring)
     12: 100, // trinket
-    13: 100, // one-hand weapon
-    14: 100, // shield
-    15: 100, // ranged (bow, gun, crossbow)
-    16: 20, // back (cloak)
-    17: 200, // two-hand weapon
-    20: 50, // robe (chest, cloth)
-    21: 100, // main-hand weapon
-    22: 100, // off-hand weapon
-    23: 100, // holdable (off-hand frill)
-    25: 50, // thrown (not in the published list; priced with wands)
-    26: 50, // wand (ranged right)
-    28: 20, // relic (libram/idol/totem/sigil)
+    13: 130, // one-hand
+    14: 70, // shield (off-hand tier)
+    15: 130, // ranged (bow/gun/crossbow)
+    16: 30, // back (cloak)
+    17: 200, // two-hand (MH 130 + OH 70 = 200)
+    18: 0, // bag
+    19: 0, // tabard
+    20: 50, // robe (chest)
+    21: 130, // main-hand
+    22: 70, // off-hand weapon
+    23: 70, // held in off-hand
+    24: 0, // ammo
+    25: 65, // thrown (stat stick)
+    26: 65, // wand (stat stick)
+    27: 0, // quiver
+    28: 20, // relic (libram)
   },
 };
 
