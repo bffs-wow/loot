@@ -42,6 +42,45 @@
       <pre>{{ payload }}</pre>
     </details>
 
+    <details class="epgp-overrides">
+      <summary>
+        CLM item value overrides — {{ overrideRows.length }} item(s) with an
+        officer-note price
+      </summary>
+
+      @if (overrideRows.length === 0) {
+        <p>
+          No item has a price override in the TMB item notes, so CLM needs no
+          item value overrides: the roster's default slot values cover
+          everything.
+        </p>
+      } @else {
+        <ol class="epgp-overrides-steps">
+          <li>In game run <code>/clm importcsv</code> — the «Import CSV» window opens.</li>
+          <li>Copy the CSV below into <em>Input CSV Item value override data</em>.</li>
+          <li>Pick the <em>Roster</em>, then press <em>Import CSV</em>.</li>
+          <li>
+            Check the «Success (n)» line matches {{ overrideRows.length }} item(s).
+            A row whose id is unknown to the client is skipped with an
+            «Unknown Item» warning.
+          </li>
+        </ol>
+
+        <ul class="epgp-overrides-list">
+          @for (row of overrideRows; track row.id) {
+            <li>{{ row.name }} ({{ row.id }}) — {{ row.price }} GP</li>
+          }
+        </ul>
+
+        <div class="buttons">
+          <button class="button is-link is-light" (click)="copyOverrides()">
+            {{ overrideCopyState }}
+          </button>
+        </div>
+        <pre class="epgp-overrides-csv">{{ overrideCsv }}</pre>
+      }
+    </details>
+
     <div class="table-container">
       <table class="table is-fullwidth is-striped is-hoverable">
         <thead>

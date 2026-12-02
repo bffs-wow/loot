@@ -18,3 +18,32 @@
     font-size: 0.75rem;
   }
 }
+
+.epgp-overrides {
+  margin-bottom: 1.5rem;
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .epgp-overrides-steps {
+    margin: 0.75rem 0 0.75rem 1.25rem;
+    list-style: decimal;
+    font-size: 0.9rem;
+  }
+
+  .epgp-overrides-list {
+    margin: 0 0 0.75rem 1.25rem;
+    list-style: disc;
+    font-size: 0.9rem;
+  }
+
+  .epgp-overrides-csv {
+    max-height: 12rem;
+    overflow: auto;
+    padding: 0.75rem;
+    background: #f5f5f5;
+    font-size: 0.75rem;
+  }
+}

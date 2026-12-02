@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { catchError, forkJoin, of } from 'rxjs';
 import {
   buildImportPayload,
+  buildOverrideCsv,
   computeStandings,
   DEFAULT_PRICES,
   ItemNote,
@@ -30,6 +31,9 @@ export class EpgpPageComponent implements OnInit {
   payload = '';
   unpriced: { raider: string; itemId: number; slot: string }[] = [];
   copyState = 'Copy import JSON';
+  overrideCsv = '';
+  overrideRows: { id: number; name: string; price: number }[] = [];
+  overrideCopyState = 'Copy override CSV';
   prices: PriceConfig = DEFAULT_PRICES;
   loading = true;
   error = '';
@@ -66,6 +70,9 @@ export class EpgpPageComponent implements OnInit {
           s.unpriced.map((u) => ({ raider: s.name, ...u }))
         );
         this.payload = JSON.stringify(buildImportPayload(this.standings), null, 2);
+        const overrides = buildOverrideCsv(noteMap);
+        this.overrideCsv = overrides.csv;
+        this.overrideRows = overrides.rows;
         this.imported = data?.imported || '';
         this.loading = false;
       },
@@ -80,6 +87,13 @@ export class EpgpPageComponent implements OnInit {
     navigator.clipboard?.writeText(this.payload).then(
       () => (this.copyState = 'Copied'),
       () => (this.copyState = 'Copy failed')
+    );
+  }
+
+  copyOverrides(): void {
+    navigator.clipboard?.writeText(this.overrideCsv).then(
+      () => (this.overrideCopyState = 'Copied'),
+      () => (this.overrideCopyState = 'Copy failed')
     );
   }
 

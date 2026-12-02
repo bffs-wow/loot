@@ -5,6 +5,7 @@
 import assert from 'node:assert';
 import {
   buildImportPayload,
+  buildOverrideCsv,
   computeStandings,
   DEFAULT_PRICES,
   parseItemNotesCsv,
@@ -128,6 +129,19 @@ for (let i = 1; i < standings.length; i++) {
     'PR order is non-increasing'
   );
 }
+
+// --- /clm importcsv override rows ---
+const overrides = buildOverrideCsv(notes);
+assert.deepEqual(
+  overrides.rows.map((r) => [r.id, r.price]).sort((a, b) => a[0] - b[0]),
+  [[22376, 250], [22726, 0]],
+  'only explicit note prices are emitted'
+);
+assert.deepEqual(
+  overrides.csv.split('\n'),
+  ['22376,250,250,250,250,250', '22726,0,0,0,0,0'],
+  'five tiers repeated, sorted by id, no header row'
+);
 
 // --- payload shape (CLM GenericImport) ---
 const payload = buildImportPayload(standings, 'Main') as any;

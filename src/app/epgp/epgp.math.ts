@@ -139,6 +139,7 @@ export function parsePriceConfig(raw: unknown): PriceConfig {
 
 export interface ItemNote {
   id: number;
+  name: string;
   officerNote: string;
 }
 
@@ -193,7 +194,7 @@ export function parseItemNotesCsv(csv: string): Map<number, ItemNote> {
     const cols = splitCsvLine(line);
     const id = Number(cols[1]);
     if (!Number.isFinite(id)) continue;
-    notes.set(id, { id, officerNote: (cols[6] || '').trim() });
+    notes.set(id, { id, name: cols[0] || '', officerNote: (cols[6] || '').trim() });
   }
   return notes;
 }
@@ -321,6 +322,41 @@ export function computeStandings(
   return raiders
     .map((r) => computeRaider(r, notes, now, prices))
     .sort((a, b) => b.pr - a.pr || a.name.localeCompare(b.name));
+}
+
+/**
+ * Item value overrides for `/clm importcsv`.
+ *
+ * Only items whose officer note sets an explicit price (or `free`) are emitted.
+ * CLM requires all five slot tiers, so the same price is repeated across them;
+ * that way a mis-mapped award case cannot charge a different amount.
+ * No header row: CLM's parser treats one as an unknown item.
+ */
+export function buildOverrideCsv(notes: Map<number, ItemNote>): {
+  csv: string;
+  rows: { id: number; name: string; price: number }[];
+} {
+  const rows: { id: number; name: string; price: number }[] = [];
+  for (const note of notes.values()) {
+    const override = note.officerNote.trim().toLowerCase();
+    if (!override) continue;
+
+    let price: number | undefined;
+    if (override === 'free' || override === 'nocost') {
+      price = 0;
+    } else {
+      const numeric = Number(override);
+      if (Number.isFinite(numeric)) price = numeric;
+    }
+    if (price === undefined) continue;
+    rows.push({ id: note.id, name: note.name, price });
+  }
+
+  rows.sort((a, b) => a.id - b.id);
+  const csv = rows
+    .map((r) => `${r.id},${r.price},${r.price},${r.price},${r.price},${r.price}`)
+    .join('\n');
+  return { csv, rows };
 }
 
 /**
