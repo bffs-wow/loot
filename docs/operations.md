@@ -6,7 +6,8 @@ How the EPGP system is run raid to raid. Design rationale: [ADR 0003](adr/0003-w
 
 ```
 EP = 100 × (attendance_percentage × raid_count)     capped at 1000
-GP = 100 + Σ item prices for receipts in the last 35 days
+GP = 100 + Σ item prices for main-spec receipts in the last 35 days
+     (off-spec awards and `free` note overrides charge 0)
 PR = EP / GP
 ```
 
@@ -53,7 +54,7 @@ If any publish is missed, the cycle still self-heals at the next one — the imp
 | Site | `tmbBaseUrl` and `currentRaids` match the current expansion |
 | Price table | `assets/epgp-prices.json` — slot id → GP. See [Changing a price](#changing-a-price). |
 | CLM roster | Point type EPGP, `minGP = 100`, `hardCap = 1000`, `weeklyCap = 200`, dynamic item values **off**, default slot values = the same prices as `epgp-prices.json` |
-| CLM integrations | Gargul integration **on**; every award case (reserved / prioritized / wishlisted / off-spec / regular) mapped to the **same** value tier, so price never varies by case |
+| CLM integrations | Gargul integration **on**. Main-spec cases (reserved / prioritized / wishlisted / regular) map to the priced tier; **both off-spec cases map to `Award for free`**, which charges 0 GP. Price never varies by main-spec case. |
 | CLM | Decay never used. Auctions never used. CLM's own TMB export **off**. |
 
 The standings payload also carries roster config (`minGP`, `hardCap`, `weeklyCap`, `dynamicValue`, `roundPR`), so the first import configures CLM as well as seeding it.
@@ -73,6 +74,8 @@ Same steps as [Cycle](#cycle), stated in full.
 7. Announce that rolls decide interest and PR decides between rollers.
 
 **During the raid**
+
+Off-spec awards are free: no GP, no PR change. Gargul flags the award off-spec and CLM's integration maps it to `Award for free`; the site excludes off-spec receipts (`pivot.is_offspec = 1`) from GP on the next import, so live and imported values agree.
 
 1. Item drops → roll in Gargul. Note who rolled.
 2. Core Loot Manager → Standings → filter `in raid` → sorted by PR.
@@ -97,7 +100,8 @@ Matches [Cycle](#cycle) step 4. Repairs are made in TMB only. TMB edits are wort
 | Attendance credit changed | EP recomputed |
 | Receipt deleted | GP refunded; item leaves the window |
 | Receipt added | GP charged |
-| `officer_note` changed | price used for that item |
+| `officer_note` changed | price used for that item (`free` → 0 GP) |
+| Receipt flagged/unflagged off-spec | excluded from / included in GP |
 | Raid deleted | its credits and receipts leave the window |
 
 Sequence: repair in TMB → publish → import. A repair made after the post-raid publish needs a pre-raid publish (scheduled, or `docker compose run --rm tmb-import`) before that night's import.

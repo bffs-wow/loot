@@ -72,7 +72,11 @@ _Avoid_: Upgrade, drop, loot
 
 **Free Item**:
 An item awarded at 0 GP; recorded as received but does not affect PR.
-_Avoid_: Rot, off-spec, greed
+_Avoid_: Rot, greed, transmog
+
+**Off-Spec Award**:
+Any award flagged off-spec in Gargul or TMB (`pivot.is_offspec = 1`); always a Free Item.
+_Avoid_: Minor upgrade, sidegrade, OS bid
 
 ### Allocation
 
