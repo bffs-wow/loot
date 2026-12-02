@@ -58,6 +58,17 @@ Ordering rules:
 
 If any publish is missed, the cycle self-heals at the next one — the import recomputes everything from TMB, so nothing accumulates. The only cost of a missed publish is that the night's import reflects stale data.
 
+## Propagation inside the guild
+
+The CLM import writes ledger entries — roster create/config, profile create, `POINTS.Set` for EP and GP, item value overrides — which are transmitted on the **guild** addon channel, not the raid channel. One import therefore covers every raid group in the guild; there is no per-group import.
+
+Two constraints come from the fact that CLM has no server:
+
+- **Sync is live.** Entries reach clients that are online when the import is transmitted, and later clients only if a peer holding those entries is online to answer their state request. On a split night, do not import and immediately log off.
+- **One importer per night.** A second import writes absolute `Set` entries too, so pasting an older payload afterwards silently rolls standings back.
+
+Raid groups in a *different guild* are not covered by the guild channel; that case needs CLM's cross-guild sync (whisper tunneling) and is out of scope here.
+
 ## One-time setup
 
 | Where | Setting |
