@@ -132,6 +132,25 @@ Prices exist twice and both must be changed together:
 
 If they drift, the PR raiders see during a raid differs from the PR the next import computes. For a single awkward item, prefer a TMB `officer_note` override: it changes only the site side, so use it for refunds and one-offs rather than for durable pricing. (Drift tracking: issue #20.)
 
+### Item value overrides (`/clm importcsv`)
+
+Not part of the nightly cycle. Run it only when the override set changes:
+
+- a new phase or chase list introduces items whose price is not their slot price
+- a durable price correction (one-off refunds belong in TMB `officer_note`, not here)
+- a roster was recreated — overrides live in roster state, not in the standings payload
+
+Re-running the same file is harmless: rows whose five tier values already match are skipped. Any row that does change adds one ledger entry per item, guild-synced.
+
+Row format requires **all five tiers**, so repeat the price across all of them:
+
+```
+itemId,base,small,medium,large,max
+22632,200,200,200,200,200
+```
+
+That way a mis-mapped award case cannot charge a different amount. Every override must also exist on the site side (`epgp-prices.json` or an `officer_note`), or live and imported GP diverge until the next import.
+
 ## Failure table
 
 | Symptom | Cause | Fix |
