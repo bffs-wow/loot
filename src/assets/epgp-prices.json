@@ -15,7 +15,7 @@
     "12": "trinket",
     "13": "one-hand weapon",
     "14": "shield",
-    "15": "ranged (bow/gun/wand)",
+    "15": "ranged (bow, gun, crossbow)",
     "16": "back (cloak)",
     "17": "two-hand weapon",
     "20": "robe (chest, cloth)",
@@ -23,7 +23,7 @@
     "22": "off-hand weapon",
     "23": "holdable (off-hand frill)",
     "25": "thrown",
-    "26": "ranged right (crossbow/wand)",
+    "26": "wand (ranged right)",
     "28": "relic (libram/idol/totem/sigil)"
   },
   "tokenPrice": 75,
@@ -48,8 +48,8 @@
     "21": 100,
     "22": 100,
     "23": 100,
-    "25": 100,
-    "26": 100,
+    "25": 50,
+    "26": 50,
     "28": 20
   }
 }

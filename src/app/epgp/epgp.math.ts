@@ -44,7 +44,8 @@ export interface PriceConfig {
  *   22 = off-hand weapon
  *   23 = holdable    (off-hand frill)
  *   25 = thrown      (throwing weapons)
- *   26 = ranged right (crossbow, wand)
+ *   15 = ranged      (bow, gun, crossbow)
+ *   26 = ranged right (wand)
  *   28 = relic       (libram, idol, totem, sigil)
  *
  * Ids not listed (4 shirt, 18 bag, 19 tabard, ...) are not raid loot and have
@@ -73,7 +74,7 @@ export const SLOT_NAMES: Record<number, string> = {
   22: 'off-hand',
   23: 'holdable',
   25: 'thrown',
-  26: 'ranged (crossbow/wand)',
+  26: 'wand (ranged right)',
   28: 'relic (libram)',
 };
 
@@ -106,15 +107,15 @@ export const DEFAULT_PRICES: PriceConfig = {
     12: 100, // trinket
     13: 100, // one-hand weapon
     14: 100, // shield
-    15: 100, // ranged (bow/gun/wand)
+    15: 100, // ranged (bow, gun, crossbow)
     16: 20, // back (cloak)
     17: 200, // two-hand weapon
     20: 50, // robe (chest, cloth)
     21: 100, // main-hand weapon
     22: 100, // off-hand weapon
     23: 100, // holdable (off-hand frill)
-    25: 100, // thrown
-    26: 100, // ranged right (crossbow/wand)
+    25: 50, // thrown (not in the published list; priced with wands)
+    26: 50, // wand (ranged right)
     28: 20, // relic (libram/idol/totem/sigil)
   },
 };

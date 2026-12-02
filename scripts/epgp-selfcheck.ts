@@ -24,9 +24,9 @@ assert.equal(priceFor(9, undefined), 10, 'bracers');
 assert.equal(priceFor(17, undefined), 200, 'two-hand');
 assert.equal(priceFor(0, undefined), DEFAULT_PRICES.tokenPrice, 'tier token');
 assert.equal(priceFor(12, undefined), 100, 'trinket');
-assert.equal(priceFor(26, undefined), 100, 'crossbow/wand is ranged, not relic');
+assert.equal(priceFor(26, undefined), 50, 'wand is 50, not a ranged weapon');
 assert.equal(priceFor(28, undefined), 20, 'relic');
-assert.equal(priceFor(25, undefined), 100, 'thrown');
+assert.equal(priceFor(25, undefined), 50, 'thrown priced with wands');
 assert.equal(priceFor(99, undefined), undefined, 'unknown slot is unpriced');
 assert.equal(DEFAULT_PRICES.slotPrices[11], 75, 'ring');
 
