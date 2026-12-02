@@ -107,7 +107,7 @@ An importer run that writes a fresh snapshot (and item notes) onto the site's gh
 _Avoid_: Sync, refresh, deploy
 
 **Standings Payload**:
-The JSON produced by the site and pasted into `/clm import` to set EP and GP absolutely for all raiders.
+The JSON produced by the site page and pasted into `/clm importgeneric` to set EP and GP absolutely for all raiders.
 _Avoid_: DKP string, lua export
 
 **Repair**:

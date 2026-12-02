@@ -13,24 +13,37 @@ PR = EP / GP
 
 TMB holds attendance and receipts and does the EP windowing itself: its export carries only aggregate credits over TMB's configured attendance period, with half credit already expressed as a fractional percentage (e.g. 8.5 credits). The site therefore re-windows **GP only**, from receipt dates. The site computes EP, GP and PR and emits the standings payload. CLM imports it and, from then on, is the in-game decision table. Gargul collects rolls and awards; each award is mirrored into CLM, which charges the item's fixed price so GP and PR move immediately.
 
+## Commands
+
+Verified against Core Loot Manager v5.9.0 (`ConfigManager:RegisterSlash`, prefix `/clm`) and Gargul (`Classes/Commands.lua`, prefix `/gl`).
+
+| Command | What it does | Who can run it |
+|---|---|---|
+| `/clm importgeneric` | Opens the **Generic Import** window. Paste the standings payload there and press Import. This is the points import — there is no `/clm import`. | CLM *trusted* profiles only (`ACL:IsTrusted`) |
+| `/clm importcsv` | Opens the **item value override** importer (`itemId,base,small,medium,large,max`). Not used for standings. | CLM *trusted* profiles only |
+| `/gl export` (alias `/gargul export`) | Opens Gargul's Exporter. Set format to **TMB**, copy the CSV, paste into TMB. | Officer with Gargul |
+| `/gl thatsmybis` | Gargul's TMB priority importer. **Never used** — priority data must not enter Gargul. | — |
+
+"`/epgp`" in this document means the site page, not an in-game command: `<site>/epgp` (published at `https://bffs-wow.github.io/loot/epgp`).
+
 ## Cycle
 
 One raid night, three phases. **All data entry finishes between raids.** Nothing that feeds the site may be left to the last minutes before a pull, because TMB records reach the site only when a publish runs, and the site is what produces the importable JSON.
 
 ```
 RAID N ENDS  — record everything (same night)
-  1. /gargul export  ->  paste into TMB            receipts recorded
+  1. /gl export -> TMB format -> paste into TMB    receipts recorded
   2. mark attendance in TMB (0.5 where applicable) credits recorded
   3. post-raid publish (automatic)                 snapshot refreshed
-  4. verify /epgp: imported timestamp is post-raid, no unpriced warning
+  4. verify site /epgp: timestamp is post-raid, no unpriced warning
 
 BETWEEN RAIDS  — corrections, with room for a second publish
   5. repairs in TMB (attendance, receipts, notes)  corrections recorded
   6. pre-raid publish (scheduled, or manual run)   corrections reach the site
-  7. verify /epgp again: timestamp moved           propagation confirmed
+  7. verify site /epgp again: timestamp moved      propagation confirmed
 
 PRE-PULL  — minutes, no administration
-  8. /epgp -> Copy import JSON -> /clm import      EP/GP windowed, PR live
+  8. site /epgp -> Copy JSON -> /clm importgeneric EP/GP windowed, PR live
   9. verify CLM standings: in-raid filter, PR sort
  10. announce and pull
 ```
@@ -66,22 +79,22 @@ Mirrors [Cycle](#cycle). Order matters: the after-raid phase is the one that mus
 
 ### After the raid (same night)
 
-1. `/gargul export` → paste into TMB. Receipts must be in TMB before the post-raid publish runs.
+1. `/gl export` → format **TMB** → copy → paste into TMB. Receipts must be in TMB before the post-raid publish runs.
 2. Mark attendance in TMB, 0.5 credit where a raider was late, left early, or was unprepared.
-3. Let the post-raid publish complete, then check `/epgp`: the snapshot `imported` timestamp must be newer than your edits, and no unpriced-receipt warning should be present.
+3. Let the post-raid publish complete, then check the site's EPGP page: the snapshot `imported` timestamp must be newer than your edits, and no unpriced-receipt warning should be present.
 4. If the publish has not run or the timestamp is older than the edits, run the importer manually — do not leave it for the next night.
 
 ### Between raids
 
 5. Repairs in TMB only (attendance credit, receipts, `officer_note` prices). Never edit points in CLM or on the site.
 6. Pre-raid publish pushes the repairs to the site.
-7. Re-check `/epgp`: timestamp moved, no unpriced receipts, standings look sane.
+7. Re-check the site's EPGP page: timestamp moved, no unpriced receipts, standings look sane.
 
 ### Pre-pull (minutes)
 
 No administration happens here — everything is already recorded and published. This phase only moves numbers into the game.
 
-1. On `/epgp`, press **Copy import JSON**, then in game: `/clm import` → paste → Import.
+1. On the site's EPGP page, press **Copy import JSON**, then in game: `/clm importgeneric` → paste into the *Input JSON exported standings* box → Import.
 2. Verify CLM standings: EP, GP, PR populated; filter `in raid`; sort by PR descending.
 3. Announce: rolls decide interest, PR decides between rollers. Pull.
 
@@ -114,8 +127,8 @@ Sequence: repair in TMB → publish → import. A repair made after the post-rai
 
 Prices exist twice and both must be changed together:
 
-1. `assets/epgp-prices.json` on the **gh-pages** branch — drives the `/epgp` calculation. Editing there takes effect on the next page load, no rebuild.
-2. CLM roster → **Default slot values** — drives the live charge when Gargul awards.
+1. `assets/epgp-prices.json` on the **gh-pages** branch — drives the site's EPGP calculation. Editing there takes effect on the next page load, no rebuild.
+2. CLM roster → **Default slot values** — drives the live charge when Gargul awards. Bulk alternative: generate `itemId,base,small,medium,large,max` rows and run `/clm importcsv`.
 
 If they drift, the PR raiders see during a raid differs from the PR the next import computes. For a single awkward item, prefer a TMB `officer_note` override: it changes only the site side, so use it for refunds and one-offs rather than for durable pricing. (Drift tracking: issue #20.)
 
@@ -123,14 +136,14 @@ If they drift, the PR raiders see during a raid differs from the PR the next imp
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| CLM PR is stale | import skipped | re-run `/epgp` payload → `/clm import` |
-| Import at pre-pull used stale data | data entry done after the last publish, or publish skipped | run the importer manually, verify the `/epgp` timestamp, import again |
+| CLM PR is stale | import skipped | re-run the site payload → `/clm importgeneric` |
+| Import at pre-pull used stale data | data entry done after the last publish, or publish skipped | run the importer manually, verify the site's EPGP timestamp, import again |
 | GP wrong after import | receipts missing in TMB | export receipts, publish, import |
 | Duplicate loot rows in TMB | CLM TMB export enabled | disable it |
 | Award did not charge | raider has no CLM profile | complete an import first |
 | Wrong amount charged | missing slot price, missing item override, or award cases mapped to different tiers | fix price / mapping |
 | CLM and site GP disagree | live charges between imports | expected; import resets to windowed GP |
-| `/epgp` shows unpriced receipts | slot id absent from `epgp-prices.json` | add the slot or an `officer_note` override |
+| Site `/epgp` shows unpriced receipts | slot id absent from `epgp-prices.json` | add the slot or an `officer_note` override |
 | Site data silently old | `npm run deploy` overwrote gh-pages assets with the repo copy | re-run the importer after any deploy |
 
 ## Hard guards
