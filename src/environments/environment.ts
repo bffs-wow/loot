@@ -18,12 +18,12 @@ export const environment = {
   forgiveness: 1,
   // How many slots between weapon items?
   itemsPerSlotRule: 1,
-  tmbBaseUrl: 'https://thatsmybis.com/22344/best-friends/',
+  tmbBaseUrl: 'https://thatsmybis.com/26483/best-friends/',
   /**
    * IMPORTANT: The values in this array *MUST* match the values provided in the TMB JSON data, the 'instance_name' properties of items.
    * This is used to generate ranking data for items not on wishlists (i.e. everyone is eligible for all items, even if they don't list - but we don't want to process every item in the game, just current phase.)
    */
-  currentRaids: ['Siege of Orgrimmar Heroic'],
+  currentRaids: ['Barrow Deeps', 'Hyjal Summit', "Onyxia's Lair"],
 };
 
 /*
