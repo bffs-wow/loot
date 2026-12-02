@@ -173,6 +173,7 @@ assert.deepEqual(
 const payload = buildImportPayload(standings, 'Main') as any;
 const roster = payload.standings.roster[0];
 assert.equal(roster.name, 'Main');
+assert.equal(typeof roster.uid, 'number', 'roster uid is required by CLM');
 assert.equal(roster.type, 1, 'EPGP');
 assert.equal(roster.config.minGP, 100);
 assert.equal(roster.config.dynamicValue, false);

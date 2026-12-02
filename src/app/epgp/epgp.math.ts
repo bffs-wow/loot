@@ -388,12 +388,16 @@ export function buildOverrideCsv(notes: Map<number, ItemNote>): {
  */
 export function buildImportPayload(
   standings: RaiderStanding[],
-  rosterName = 'Main'
+  rosterName = 'Main',
+  rosterUid = 1
 ): unknown {
   return {
     standings: {
       roster: [
         {
+          // CLM keys its import map by roster uid; omitting it throws inside
+          // the importer's timer callback and the Import button never enables.
+          uid: rosterUid,
           name: rosterName,
           type: 1,
           config: {
