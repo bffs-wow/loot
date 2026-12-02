@@ -4,14 +4,26 @@ import { Observable, of } from 'rxjs';
 import { Zone } from '../zone/zone.interface';
 import Papa from 'papaparse';
 import { HttpClient } from '@angular/common/http';
-import { map, shareReplay, tap } from 'rxjs/operators';
+import { catchError, map, shareReplay, tap } from 'rxjs/operators';
 import { ReceivedItem, WishlistItem } from './models/tmb.interface';
 
 @Injectable({ providedIn: 'root' })
 export class ItemService {
+  /**
+   * Item catalog.
+   *
+   * WoW Forever's raid loot is unknown until it drops, so the hand-curated
+   * `tmb-items.csv` can never be complete. The TMB item-notes export is the
+   * guild's live item list and is republished on every import, so it is the
+   * primary source; `tmb-items.csv` is only a fallback for local dev before
+   * the importer has published notes.
+   */
   allItems$: Observable<CsvItem[]> = this.http
-    .get('assets/tmb-items.csv', { responseType: 'text' })
+    .get('assets/tmb-item-notes.csv', { responseType: 'text' })
     .pipe(
+      catchError(() =>
+        this.http.get('assets/tmb-items.csv', { responseType: 'text' })
+      ),
       map((csvData) =>
         Papa.parse(csvData, { header: true, skipEmptyLines: 'greedy' })
       ),
@@ -31,9 +43,11 @@ export class ItemService {
       }),
       map((csvRes) => {
         // Parse IDs into numbers
-        return csvRes.data.map((i) => {
-          return { ...i, id: parseInt(i.id) };
-        });
+        return csvRes.data
+          .filter((i) => Number.isFinite(parseInt(i.id)))
+          .map((i) => {
+            return { ...i, id: parseInt(i.id) };
+          });
       }),
       shareReplay(1)
     );
