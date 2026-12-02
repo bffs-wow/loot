@@ -12,6 +12,37 @@ PR = EP / GP
 
 TMB holds attendance and receipts and does the EP windowing itself: its export carries only aggregate credits over TMB's configured attendance period, with half credit already expressed as a fractional percentage (e.g. 8.5 credits). The site therefore re-windows **GP only**, from receipt dates. The site computes EP, GP and PR and emits the standings payload. CLM imports it and, from then on, is the in-game decision table. Gargul collects rolls and awards; each award is mirrored into CLM, which charges the item's fixed price so GP and PR move immediately.
 
+## Cycle
+
+One raid night, three phases. The ordering matters more than the individual clicks:
+
+```
+RAID N ENDS
+  1. /gargul export  ->  paste into TMB            receipts recorded
+  2. mark attendance in TMB                         credits recorded
+  3. post-raid publish (automatic)                  site snapshot refreshed
+
+BETWEEN RAIDS  (N and N+1)
+  4. repairs in TMB (attendance, receipts, notes)   corrections recorded
+  5. pre-raid publish (scheduled, or manual run)    corrections reach the site
+  6. verify /epgp: imported timestamp moved, no unpriced-receipt warning
+
+RAID N+1 STARTS
+  7. /epgp -> Copy import JSON -> /clm import       EP/GP windowed, PR live
+  8. verify CLM standings: in-raid filter, PR sort
+  9. rolls in Gargul, award by CLM standings, CLM charges live
+```
+
+Ordering rules:
+
+- **Receipts before publish.** A publish that runs before `/gargul export` + the TMB paste simply republishes the old state; the night's awards are then missing until the next run.
+- **Repairs before the pre-raid publish.** A TMB edit is invisible to both the site and CLM until a publish runs.
+- **Publish before import.** The import must be built from the repaired snapshot, not the one published straight after the raid.
+- **Import before the first pull, never during the raid.** Importing mid-raid resets GP to the windowed value and erases that night's live charges if receipts are not yet in TMB.
+- **One import per night.** The payload is a full snapshot; running it twice in a night is harmless but pointless.
+
+If any publish is missed, the cycle still self-heals at the next one — the import recomputes everything from TMB, so nothing accumulates.
+
 ## One-time setup
 
 | Where | Setting |
@@ -28,6 +59,8 @@ TMB holds attendance and receipts and does the EP windowing itself: its export c
 The standings payload also carries roster config (`minGP`, `hardCap`, `weeklyCap`, `dynamicValue`, `roundPR`), so the first import configures CLM as well as seeding it.
 
 ## Per raid night
+
+Same steps as [Cycle](#cycle), stated in full.
 
 **Before the first pull**
 
@@ -57,7 +90,7 @@ The Gargul priority list is **not** used to rank raiders: it is a snapshot and w
 
 ## Repairs
 
-Repairs are made in TMB only. TMB edits are worthless until published, and CLM edits are worthless once imported — never fix points in CLM or on the site.
+Matches [Cycle](#cycle) step 4. Repairs are made in TMB only. TMB edits are worthless until published, and CLM edits are worthless once imported — never fix points in CLM or on the site.
 
 | TMB repair | Effect at the next import |
 |---|---|
