@@ -9,6 +9,6 @@ export const environment = {
   wishlistOffspecCutoff: 48,
   forgiveness: 1,
   itemsPerSlotRule: 1,
-  tmbBaseUrl: 'https://thatsmybis.com/22344/best-friends/',
-  currentRaids: ['Throne of Thunder Heroic'],
+  tmbBaseUrl: 'https://thatsmybis.com/26483/best-friends/',
+  currentRaids: ['Barrow Deeps', 'Hyjal Summit', "Onyxia's Lair"],
 };

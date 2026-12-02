@@ -2,17 +2,13 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/
 import { Subject, Observable, combineLatest, of } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap, map, tap } from 'rxjs/operators';
-import { LootListFacadeService } from '../loot-list/loot-list.facade';
 import { StateService } from '../state/state.service';
 import {
-  faBullhorn,
   faExternalLinkAlt,
   faShieldAlt,
 } from '@fortawesome/free-solid-svg-icons';
-import { LootAnnounceService } from '../loot-announce/loot-announce.service';
 import { ItemService } from '../tmb/item.service';
 import { CsvItem } from '../tmb/models/item.interface';
-import { LootGroup } from '../loot-list/models/loot-group.model';
 import { LootReceipt } from '../loot-list/models/loot-receipt.model';
 import { environment } from 'src/environments/environment';
 import { TmbService } from '../tmb/tmb.service';
@@ -20,7 +16,6 @@ import { Class } from '../loot-list/models/class.model';
 import { NgClass, AsyncPipe, DatePipe } from '@angular/common';
 import { WowheadTooltipDirective } from '../shared-components/wowhead-tooltips/wowhead-tooltip.directive';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { LootLookupComponent } from '../shared-components/loot-lookup/loot-lookup.component';
 import { ZonePipe } from '../shared-components/zone-pipe/zone.pipe';
 
 @Component({
@@ -28,7 +23,7 @@ import { ZonePipe } from '../shared-components/zone-pipe/zone.pipe';
   templateUrl: './item-page.component.html',
   styleUrls: ['./item-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.Default,
-  imports: [WowheadTooltipDirective, FaIconComponent, NgClass, RouterLink, LootLookupComponent, AsyncPipe, DatePipe, ZonePipe]
+  imports: [WowheadTooltipDirective, FaIconComponent, NgClass, RouterLink, AsyncPipe, DatePipe, ZonePipe]
 })
 export class ItemPageComponent implements OnInit, OnDestroy {
   private destroyed$ = new Subject();
@@ -40,16 +35,13 @@ export class ItemPageComponent implements OnInit, OnDestroy {
     105856: 'echoes-of-war',
   }
 
-  tradeInItem$: Observable<CsvItem>;
-
-  lootGroups$: Observable<LootGroup[]>;
+  tradeInItem$: Observable<CsvItem | null>;
 
   recentRecipients$: Observable<LootReceipt[]>;
 
   allowedClasses$: Observable<Class[]>;
 
   faExternalLinkAlt = faExternalLinkAlt;
-  faBullhorn = faBullhorn;
   faShieldAlt = faShieldAlt;
 
   constructor(
@@ -57,9 +49,7 @@ export class ItemPageComponent implements OnInit, OnDestroy {
     private router: Router,
     private state: StateService,
     private itemService: ItemService,
-    private lootListFacade: LootListFacadeService,
-    public lootAnnounceService: LootAnnounceService,
-    private tmbService: TmbService
+        private tmbService: TmbService
   ) { }
 
   ngOnInit(): void {
@@ -77,26 +67,6 @@ export class ItemPageComponent implements OnInit, OnDestroy {
 
           }, 1500)
         }
-      })
-    );
-
-    this.lootGroups$ = this.item$.pipe(
-      switchMap((item) => this.lootListFacade.getRankedLootGroups(item.id))
-    );
-
-    this.tradeInItem$ = this.lootGroups$.pipe(
-      switchMap((grps) => {
-        if (!grps.length) {
-          return of(null);
-        }
-        if (!grps[0].rankings.length) {
-          return of(null);
-        }
-        const ranking = grps[0].rankings[0];
-        if (ranking.item.parent_item_id) {
-          return this.itemService.getById(ranking.item.parent_item_id);
-        }
-        return of(null);
       })
     );
 
@@ -122,6 +92,17 @@ export class ItemPageComponent implements OnInit, OnDestroy {
       )
     );
 
+    // Trade-in item (e.g. tier token) comes from receipts now that rankings
+    // are gone: any received copy records the item it replaced.
+    this.tradeInItem$ = this.recentRecipients$.pipe(
+      map((receipts) => receipts.find((r) => r.item.parent_item_id)),
+      switchMap((receipt) =>
+        receipt
+          ? this.itemService.getById(receipt.item.parent_item_id as number)
+          : of(null)
+      )
+    );
+
     this.allowedClasses$ = this.item$.pipe(
       map(i => this.tmbService.getItemRestrictions(i.id)),
       map(r => r.allowedClasses)
@@ -133,9 +114,5 @@ export class ItemPageComponent implements OnInit, OnDestroy {
 
   makeTmbUrl(item: CsvItem) {
     return `${environment.tmbBaseUrl}i/${item.id}`;
-  }
-
-  async copyToClipBoard(grp: LootGroup[]) {
-    await this.lootAnnounceService.copyLootAnnouncement(grp);
   }
 }

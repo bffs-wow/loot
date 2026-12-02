@@ -6,7 +6,7 @@
           <h1 class="title mb-1">
             <a
               title="Open Wowhead"
-            [href]="'https://www.wowhead.com/mop-classic/item=' + item.id"
+            [href]="'https://www.wowhead.com/classic/item=' + item.id"
             target="_blank"
             [appWowheadTooltip]="item"
             >{{ item.name }} <fa-icon [icon]="faExternalLinkAlt"></fa-icon
@@ -17,7 +17,7 @@
             <a
               title="Open Wowhead"
               [href]="
-                'https://www.wowhead.com/mop-classic/item=' + tradeinItem.id
+                'https://www.wowhead.com/classic/item=' + tradeinItem.id
               "
               target="_blank"
               [appWowheadTooltip]="tradeinItem"
@@ -64,57 +64,27 @@
         </div>
       </section>
       <section class="section">
-        <div class="columns">
-          <div class="column">
-            <div class="box">
-              <nav class="level">
-                <div class="level-left"><p class="title">Current Rankings</p></div>
-                <div class="level-right">
-                  @if (lootGroups$ | async; as grp) {
-                    <div
-                      class="control announce-btn"
-                      title="Copy Raid Warning Announcement"
-                      >
-                      <a class="button" (click)="copyToClipBoard(grp)">
-                        <span class="icon">
-                          <fa-icon [icon]="faBullhorn"></fa-icon>
-                        </span>
-                      </a>
-                    </div>
-                  }
+        <div class="box">
+          <p class="title">Recent Recipients</p>
+          @for (receipt of recentRecipients$ | async; track receipt) {
+            <article class="media">
+              <div class="media-content">
+                <div class="content">
+                  <h4 class="is-size-4">
+                    <strong
+                      ><a [routerLink]="['/raider', receipt.raider.name]"
+                      >{{ receipt.raider.name }}
+                    </a></strong
+                    >
+                    -
+                    <small>{{ receipt.item.pivot.received_at | date }}</small>
+                  </h4>
                 </div>
-              </nav>
-              <app-loot-lookup
-                [item]="item"
-                [noSearch]="true"
-                [hideSource]="true"
-              ></app-loot-lookup>
-            </div>
-          </div>
-          <div class="column">
-            <div class="box">
-              <p class="title">Recent Recipients</p>
-              @for (receipt of recentRecipients$ | async; track receipt) {
-                <article
-                  class="media"
-                  >
-                  <div class="media-content">
-                    <div class="content">
-                      <h4 class="is-size-4">
-                        <strong
-                          ><a [routerLink]="['/raider', receipt.raider.name]"
-                          >{{ receipt.raider.name }}
-                        </a></strong
-                        >
-                        -
-                        <small>{{ receipt.item.pivot.received_at | date }}</small>
-                      </h4>
-                    </div>
-                  </div>
-                </article>
-              }
-            </div>
-          </div>
+              </div>
+            </article>
+          } @empty {
+            <p>No receipts recorded for this item yet.</p>
+          }
         </div>
       </section>
     </div>
