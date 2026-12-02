@@ -79,6 +79,18 @@ const raiders = [
     received: [{ item_id: 22376, inventory_type: 0, received_at: daysAgo(1) }], // 250 via note
   },
   {
+    name: 'Offspec',
+    class: 'Priest',
+    attendance_percentage: 1,
+    raid_count: 10,
+    received: [
+      // off-spec award: free, even though a two-hand would cost 200
+      { item_id: 200, inventory_type: 17, received_at: daysAgo(1), pivot: { is_offspec: 1 } },
+      // 'free' officer note: also free
+      { item_id: 22726, inventory_type: 0, received_at: daysAgo(1) },
+    ],
+  },
+  {
     name: 'Unpriced',
     class: 'Rogue',
     attendance_percentage: 0.5,
@@ -99,11 +111,23 @@ assert.equal(byName['Unpriced'].unpriced.length, 1, 'unknown slot surfaced');
 assert.equal(byName['Unpriced'].unpriced[0].slot, 'inventory_type 99', 'slot name reported');
 assert.equal(byName['Unpriced'].gp, 100, 'unpriced receipts do not charge');
 assert.equal(byName['Unpriced'].ep, 150, 'half credit: 0.5 x 3 x 100');
+assert.equal(byName['Offspec'].gp, 100, 'off-spec and free-note awards charge nothing');
+assert.equal(byName['Offspec'].freeItems, 2, 'both free receipts counted');
+assert.equal(byName['Offspec'].pricedItems, 0, 'no charged receipts');
+assert.equal(byName['Offspec'].pr, 10, 'full EP over the GP floor');
+assert.equal(byName['Veteran'].freeItems, 0, 'no free receipts for the veteran');
+
 assert.deepEqual(
   standings.map((s) => s.name),
-  ['Unpriced', 'Veteran', 'Capped'].sort((a, b) => (byName[b].pr - byName[a].pr) || a.localeCompare(b)),
+  ['Offspec', 'Capped', 'Veteran', 'Unpriced'],
   'sorted by PR descending'
 );
+for (let i = 1; i < standings.length; i++) {
+  assert.ok(
+    standings[i - 1].pr >= standings[i].pr,
+    'PR order is non-increasing'
+  );
+}
 
 // --- payload shape (CLM GenericImport) ---
 const payload = buildImportPayload(standings, 'Main') as any;
@@ -112,7 +136,7 @@ assert.equal(roster.name, 'Main');
 assert.equal(roster.type, 1, 'EPGP');
 assert.equal(roster.config.minGP, 100);
 assert.equal(roster.config.dynamicValue, false);
-assert.equal(roster.standings.player.length, 3);
+assert.equal(roster.standings.player.length, standings.length);
 for (const player of roster.standings.player) {
   assert.equal(typeof player.name, 'string');
   assert.equal(typeof player.class, 'string');

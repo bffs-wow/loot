@@ -146,6 +146,8 @@ export interface Receipt {
   item_id: number;
   inventory_type?: number;
   received_at?: string;
+  /** TMB receipt audit record; `is_offspec = 1` means an off-spec award. */
+  pivot?: { is_offspec?: number };
 }
 
 export interface RaiderInput {
@@ -163,7 +165,10 @@ export interface RaiderStanding {
   ep: number;
   gp: number;
   pr: number;
+  /** Receipts that charged GP. */
   pricedItems: number;
+  /** Receipts inside the window awarded free (off-spec, or a `free` note override). */
+  freeItems: number;
   /** Receipts inside the window whose slot has no price; charged 0 and surfaced. */
   unpriced: UnpricedReceipt[];
 }
@@ -261,11 +266,19 @@ export function computeRaider(
   const cutoff = now - WINDOW_DAYS * 24 * 60 * 60 * 1000;
   let spent = 0;
   let pricedItems = 0;
+  let freeItems = 0;
   const unpriced: UnpricedReceipt[] = [];
 
   for (const receipt of raider.received || []) {
     const at = parseReceivedAt(receipt.received_at);
     if (at === undefined || at < cutoff) continue;
+
+    // Off-spec awards are free: no GP charge, whatever the slot price says.
+    if (receipt.pivot?.is_offspec === 1) {
+      freeItems++;
+      continue;
+    }
+
     const price = priceFor(receipt.inventory_type, notes.get(receipt.item_id), prices);
     if (price === undefined) {
       unpriced.push({
@@ -273,6 +286,10 @@ export function computeRaider(
         inventoryType: receipt.inventory_type,
         slot: slotName(receipt.inventory_type),
       });
+      continue;
+    }
+    if (price === 0) {
+      freeItems++;
       continue;
     }
     spent += price;
@@ -290,6 +307,7 @@ export function computeRaider(
     gp,
     pr,
     pricedItems,
+    freeItems,
     unpriced,
   };
 }
