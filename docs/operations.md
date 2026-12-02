@@ -15,34 +15,35 @@ TMB holds attendance and receipts and does the EP windowing itself: its export c
 
 ## Cycle
 
-One raid night, three phases. The ordering matters more than the individual clicks:
+One raid night, three phases. **All data entry finishes between raids.** Nothing that feeds the site may be left to the last minutes before a pull, because TMB records reach the site only when a publish runs, and the site is what produces the importable JSON.
 
 ```
-RAID N ENDS
+RAID N ENDS  — record everything (same night)
   1. /gargul export  ->  paste into TMB            receipts recorded
-  2. mark attendance in TMB                         credits recorded
-  3. post-raid publish (automatic)                  site snapshot refreshed
+  2. mark attendance in TMB (0.5 where applicable) credits recorded
+  3. post-raid publish (automatic)                 snapshot refreshed
+  4. verify /epgp: imported timestamp is post-raid, no unpriced warning
 
-BETWEEN RAIDS  (N and N+1)
-  4. repairs in TMB (attendance, receipts, notes)   corrections recorded
-  5. pre-raid publish (scheduled, or manual run)    corrections reach the site
-  6. verify /epgp: imported timestamp moved, no unpriced-receipt warning
+BETWEEN RAIDS  — corrections, with room for a second publish
+  5. repairs in TMB (attendance, receipts, notes)  corrections recorded
+  6. pre-raid publish (scheduled, or manual run)   corrections reach the site
+  7. verify /epgp again: timestamp moved           propagation confirmed
 
-RAID N+1 STARTS
-  7. /epgp -> Copy import JSON -> /clm import       EP/GP windowed, PR live
-  8. verify CLM standings: in-raid filter, PR sort
-  9. rolls in Gargul, award by CLM standings, CLM charges live
+PRE-PULL  — minutes, no administration
+  8. /epgp -> Copy import JSON -> /clm import      EP/GP windowed, PR live
+  9. verify CLM standings: in-raid filter, PR sort
+ 10. announce and pull
 ```
 
 Ordering rules:
 
-- **Receipts before publish.** A publish that runs before `/gargul export` + the TMB paste simply republishes the old state; the night's awards are then missing until the next run.
-- **Repairs before the pre-raid publish.** A TMB edit is invisible to both the site and CLM until a publish runs.
-- **Publish before import.** The import must be built from the repaired snapshot, not the one published straight after the raid.
-- **Import before the first pull, never during the raid.** Importing mid-raid resets GP to the windowed value and erases that night's live charges if receipts are not yet in TMB.
-- **One import per night.** The payload is a full snapshot; running it twice in a night is harmless but pointless.
+- **Receipts and attendance before the post-raid publish.** A publish that runs first simply republishes the old state; the night's awards are then missing until the next one.
+- **Repairs before the pre-raid publish.** A TMB edit is invisible to the site until a publish runs.
+- **Publish before import, with propagation time.** The import can only be as fresh as the last completed publish. Importing at pre-pull time is fast and safe *only* because steps 1-7 already happened — it is not where data entry belongs.
+- **Never import mid-raid.** It resets GP to the windowed value and erases that night's live charges if receipts are not yet in TMB.
+- **One import per night.** The payload is a full snapshot; running it twice is harmless but pointless.
 
-If any publish is missed, the cycle still self-heals at the next one — the import recomputes everything from TMB, so nothing accumulates.
+If any publish is missed, the cycle self-heals at the next one — the import recomputes everything from TMB, so nothing accumulates. The only cost of a missed publish is that the night's import reflects stale data.
 
 ## One-time setup
 
@@ -61,39 +62,42 @@ The standings payload also carries roster config (`minGP`, `hardCap`, `weeklyCap
 
 ## Per raid night
 
-Same steps as [Cycle](#cycle), stated in full.
+Mirrors [Cycle](#cycle). Order matters: the after-raid phase is the one that must never slip.
 
-**Before the first pull**
+### After the raid (same night)
 
-1. Mark the previous raid night's attendance in TMB (0.5 credit where applicable).
-2. If the previous night's awards are not yet in TMB: `/gargul export`, then paste into TMB.
-3. Confirm the site published after those changes — the `/epgp` header shows the snapshot's `imported` timestamp.
-4. On `/epgp`, press **Copy import JSON**, then in game: `/clm import` → paste → Import.
-5. Verify CLM standings: EP, GP, PR populated; filter `in raid`; sort by PR descending.
-6. If `/epgp` shows an **unpriced receipt** warning, fix that slot in `epgp-prices.json` or add an `officer_note` for the item before the raid.
-7. Announce that rolls decide interest and PR decides between rollers.
+1. `/gargul export` → paste into TMB. Receipts must be in TMB before the post-raid publish runs.
+2. Mark attendance in TMB, 0.5 credit where a raider was late, left early, or was unprepared.
+3. Let the post-raid publish complete, then check `/epgp`: the snapshot `imported` timestamp must be newer than your edits, and no unpriced-receipt warning should be present.
+4. If the publish has not run or the timestamp is older than the edits, run the importer manually — do not leave it for the next night.
 
-**During the raid**
+### Between raids
 
-Off-spec awards are free: no GP, no PR change. Gargul flags the award off-spec and CLM's integration maps it to `Award for free`; the site excludes off-spec receipts (`pivot.is_offspec = 1`) from GP on the next import, so live and imported values agree.
+5. Repairs in TMB only (attendance credit, receipts, `officer_note` prices). Never edit points in CLM or on the site.
+6. Pre-raid publish pushes the repairs to the site.
+7. Re-check `/epgp`: timestamp moved, no unpriced receipts, standings look sane.
+
+### Pre-pull (minutes)
+
+No administration happens here — everything is already recorded and published. This phase only moves numbers into the game.
+
+1. On `/epgp`, press **Copy import JSON**, then in game: `/clm import` → paste → Import.
+2. Verify CLM standings: EP, GP, PR populated; filter `in raid`; sort by PR descending.
+3. Announce: rolls decide interest, PR decides between rollers. Pull.
+
+### During the raid
 
 1. Item drops → roll in Gargul. Note who rolled.
 2. Core Loot Manager → Standings → filter `in raid` → sorted by PR.
 3. The first roller found in that list wins.
 4. Equal PR to two decimals → highest roll wins.
-5. Award in Gargul; CLM mirrors the award and charges the fixed price, so PR re-sorts for the next drop.
+5. Award in Gargul; CLM mirrors the award and charges the fixed price, so PR re-sorts for the next drop. Off-spec awards charge nothing.
 
 The Gargul priority list is **not** used to rank raiders: it is a snapshot and would drift after the first award of the night. CLM standings are live.
 
-**After the raid**
-
-1. `/gargul export` → paste into TMB. Same night, every night.
-2. Mark attendance (or leave for the next pre-raid step).
-3. Publish runs (post-raid job). Verify the site timestamp moved.
-
 ## Repairs
 
-Matches [Cycle](#cycle) step 4. Repairs are made in TMB only. TMB edits are worthless until published, and CLM edits are worthless once imported — never fix points in CLM or on the site.
+Matches [Cycle](#cycle) steps 5-7. Repairs are made in TMB only. TMB edits are worthless until published, and CLM edits are worthless once imported — never fix points in CLM or on the site.
 
 | TMB repair | Effect at the next import |
 |---|---|
@@ -120,6 +124,7 @@ If they drift, the PR raiders see during a raid differs from the PR the next imp
 | Symptom | Cause | Fix |
 |---|---|---|
 | CLM PR is stale | import skipped | re-run `/epgp` payload → `/clm import` |
+| Import at pre-pull used stale data | data entry done after the last publish, or publish skipped | run the importer manually, verify the `/epgp` timestamp, import again |
 | GP wrong after import | receipts missing in TMB | export receipts, publish, import |
 | Duplicate loot rows in TMB | CLM TMB export enabled | disable it |
 | Award did not charge | raider has no CLM profile | complete an import first |
