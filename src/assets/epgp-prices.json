@@ -22,7 +22,9 @@
     "21": "main-hand weapon",
     "22": "off-hand weapon",
     "23": "holdable (off-hand frill)",
-    "26": "relic (libram/idol/totem/sigil)"
+    "25": "thrown",
+    "26": "ranged right (crossbow/wand)",
+    "28": "relic (libram/idol/totem/sigil)"
   },
   "tokenPrice": 75,
   "slotPrices": {
@@ -46,6 +48,8 @@
     "21": 100,
     "22": 100,
     "23": 100,
-    "26": 20
+    "25": 100,
+    "26": 100,
+    "28": 20
   }
 }

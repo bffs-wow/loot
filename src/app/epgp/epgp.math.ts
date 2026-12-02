@@ -43,7 +43,9 @@ export interface PriceConfig {
  *   21 = main-hand weapon
  *   22 = off-hand weapon
  *   23 = holdable    (off-hand frill)
- *   26 = relic       (libram, idol, totem, sigil)
+ *   25 = thrown      (throwing weapons)
+ *   26 = ranged right (crossbow, wand)
+ *   28 = relic       (libram, idol, totem, sigil)
  *
  * Ids not listed (4 shirt, 18 bag, 19 tabard, ...) are not raid loot and have
  * no price; a receipt carrying one is surfaced as unpriced rather than free.
@@ -70,7 +72,9 @@ export const SLOT_NAMES: Record<number, string> = {
   21: 'main-hand',
   22: 'off-hand',
   23: 'holdable',
-  26: 'relic (libram)',
+  25: 'thrown',
+  26: 'ranged (crossbow/wand)',
+  28: 'relic (libram)',
 };
 
 export function slotName(inventoryType: number | undefined): string {
@@ -109,7 +113,9 @@ export const DEFAULT_PRICES: PriceConfig = {
     21: 100, // main-hand weapon
     22: 100, // off-hand weapon
     23: 100, // holdable (off-hand frill)
-    26: 20, // relic (libram/idol/totem/sigil)
+    25: 100, // thrown
+    26: 100, // ranged right (crossbow/wand)
+    28: 20, // relic (libram/idol/totem/sigil)
   },
 };
 
