@@ -1,0 +1,44 @@
+# Deploy the site to GitHub Pages on every merge to main.
+#
+# Runs on the BFFS org self-hosted runner (this box), mirroring the tmb-import
+# deploy workflow. Only `push` to `main` — never `pull_request`, because a
+# self-hosted runner executes the repository's own code.
+#
+# `npm run deploy` (not `ng deploy`) is required: its `predeploy` hook pulls
+# the published TMB assets back from gh-pages first, so a deploy can never
+# overwrite the importer's snapshots with the copies committed in git.
+name: deploy
+
+"on":
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: [self-hosted, bffs]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install
+        run: npm ci
+
+      - name: Build and deploy
+        env:
+          # angular-cli-ghpages pushes with its own git invocation; use the
+          # runner's SSH key rather than the read-only checkout token.
+          GIT_SSH_COMMAND: >-
+            ssh -o StrictHostKeyChecking=accept-new
+            -i $HOME/.ssh/id_ed25519
+        run: |
+          npm run deploy -- \
+            --repo=git@github.com:bffs-wow/loot.git \
+            --name="github-actions" \
+            --email="actions@users.noreply.github.com"
