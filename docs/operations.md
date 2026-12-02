@@ -83,6 +83,45 @@ Give the officer rank the **Assistant** or **Manager** guild-rank flag. CLM's tr
 
 The one screen the import cannot fill. For each inventory slot, set the price in the **Base** field and leave the other four tiers at 0; award actions are then mapped to `Award for Base` so the tier never varies. Values here drive the live charge when Gargul awards.
 
+#### Price list (official, agreed 2026-11)
+
+Enter these in the **Base** column only; leave Small / Medium / Large / Max at 0. `epgp-prices.json` carries the identical numbers — change one, change both.
+
+| CLM slot label | GP | Note |
+|---|---|---|
+| Global | 0 | fallback, never priced |
+| Head | 50 | |
+| Neck | 60 | |
+| Shoulder | 40 | |
+| Shirt | 0 | not raid loot |
+| Back | 30 | cloak |
+| Chest | 50 | |
+| Chest (robes) | 50 | same as chest |
+| Tabard | 0 | not raid loot |
+| Wrist | 10 | deliberately discounted: weak slot |
+| Hands | 40 | |
+| Waist | 40 | |
+| Legs | 50 | |
+| Feet | 40 | |
+| Finger | 75 | ring |
+| Trinket | 100 | |
+| One-Hand | 130 | |
+| Main Hand | 130 | |
+| Off Hand | 70 | MH + OH = 200, same as a two-hand |
+| Held In Off-hand | 70 | |
+| Two-Hand | 200 | |
+| Shield | 70 | off-hand tier |
+| Ranged | 130 | bow, gun, crossbow |
+| Ranged (wands) | 65 | stat stick |
+| Non-equippable | 75 | tier tokens, quest starters; other non-equippables are corrected per item in TMB |
+| Bag | 0 | |
+| Ammo | 0 | |
+| Thrown | 65 | stat stick |
+| Quiver | 0 | |
+| Relic | 20 | libram, idol, totem, sigil |
+
+Chase items and legendaries are 200 GP via a per-item `officer_note` override, not a slot price.
+
 ### 3. CLM → Integrations → **Gargul Integration**
 
 - Toggle **on** — otherwise an award in Gargul does nothing in CLM.
