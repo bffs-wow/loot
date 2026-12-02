@@ -87,11 +87,9 @@ export interface WishlistItem extends BaseWowItem {
    * For this wishlist item, this represents the total score the raider has to receive this item.
    * This is calculated as attendance points + the inverse of the ordering.
    */
-  raider_points: number;
   /**
    * This is the inverse of the ordering (i.e. 1 = 50, 50 = 1)
    */
-  ranking_points: number;
 }
 
 export interface Raider {
@@ -144,5 +142,4 @@ export interface Raider {
   /**
    * Wishlisted items which have not yet been received.
    */
-  eligible_loot: WishlistItem[];
 }
