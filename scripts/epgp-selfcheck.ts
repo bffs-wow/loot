@@ -150,6 +150,8 @@ assert.equal(roster.name, 'Main');
 assert.equal(roster.type, 1, 'EPGP');
 assert.equal(roster.config.minGP, 100);
 assert.equal(roster.config.dynamicValue, false);
+assert.equal(roster.config.baseSpent, 100, 'new profiles start at the GP floor');
+assert.equal(roster.config.roundDecimals, 2);
 assert.equal(roster.standings.player.length, standings.length);
 for (const player of roster.standings.player) {
   assert.equal(typeof player.name, 'string');

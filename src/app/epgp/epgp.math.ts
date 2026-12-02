@@ -378,7 +378,10 @@ export function buildImportPayload(
             hardCap: EP_CAP,
             weeklyCap: EP_PER_CREDIT * 2,
             dynamicValue: false,
+            roundDecimals: 2,
             roundPR: 2,
+            basePoints: 0,
+            baseSpent: GP_FLOOR,
           },
           fieldNames: {},
           standings: {
