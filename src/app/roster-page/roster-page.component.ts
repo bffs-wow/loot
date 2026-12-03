@@ -20,22 +20,33 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
   imports: [RouterLink, FaIconComponent, AsyncPipe]
 })
 export class RosterPageComponent implements OnInit {
-  allClasses = [
-    Class.DeathKnight,
-    Class.Druid,
-    Class.Hunter,
-    Class.Mage,
-    Class.Monk,
-    Class.Paladin,
-    Class.Priest,
-    Class.Rogue,
-    Class.Shaman,
-    Class.Warlock,
+  /**
+   * Classes that exist on the current server, in the order the roster shows
+   * them. Death Knight and Monk are intentionally absent: they do not exist
+   * in the Forever ruleset, so their panels were empty noise.
+   */
+  private readonly classOrder: Class[] = [
     Class.Warrior,
+    Class.Paladin,
+    Class.Hunter,
+    Class.Rogue,
+    Class.Priest,
+    Class.Shaman,
+    Class.Mage,
+    Class.Warlock,
+    Class.Druid,
   ];
+
+  /** Only classes that actually have raiders, so empty panels disappear. */
+  allClasses: Class[] = [];
   constructor(private stateService: StateService) { }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+    this.stateService.raiders$.subscribe((raiders) => {
+      const present = new Set(raiders.map((r) => r.class));
+      this.allClasses = this.classOrder.filter((cls) => present.has(cls));
+    });
+  }
 
   makeClassObs(cls: Class) {
     return this.stateService.raiders$.pipe(
