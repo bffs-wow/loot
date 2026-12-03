@@ -28,7 +28,10 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install
-        run: npm ci
+        # --no-audit/--no-fund skip the advisory/metadata round trips that can
+        # stall when the registry connection is slow; --prefer-offline reuses the
+        # local npm cache (node_modules is reinstalled every run by design).
+        run: npm ci --no-audit --no-fund --prefer-offline
 
       - name: Build and deploy
         env:
