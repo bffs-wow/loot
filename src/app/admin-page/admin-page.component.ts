@@ -1,5 +1,6 @@
 import { Component, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { EpgpToolsComponent } from '../epgp/epgp-tools.component';
 
 
 @Component({
@@ -7,7 +8,7 @@ import { ActivatedRoute } from '@angular/router';
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
     changeDetection: ChangeDetectionStrategy.Default,
-    imports: []
+    imports: [EpgpToolsComponent]
 })
 export class AdminPageComponent implements OnInit, OnChanges {
   section: string = '';

@@ -1,0 +1,68 @@
+@if (loading) {
+  <p>Loading…</p>
+} @else {
+  <h1>EPGP imports</h1>
+  <p class="has-text-grey is-size-7">Data as of {{ imported || 'unknown' }}.</p>
+
+  @if (unpriced.length > 0) {
+    <div class="notification is-warning">
+      <p>
+        {{ unpriced.length }} receipt(s) inside the window have no known slot
+        price and were charged 0 GP. Add an <code>officer_note</code> override
+        in TMB, or fix the slot table in <code>epgp-prices.json</code>.
+      </p>
+      <ul>
+        @for (u of unpriced; track u.raider + u.itemId) {
+          <li>{{ u.raider }} — item {{ u.itemId }} ({{ u.slot }})</li>
+        }
+      </ul>
+    </div>
+  }
+
+  <h2 class="title is-5">Standings</h2>
+  <div class="content">
+    <ol>
+      <li>Run <code>/clm importgeneric</code> in game.</li>
+      <li>Copy the JSON below into <em>Input JSON exported standings</em>.</li>
+      <li>Press <em>Import</em> and check the <em>Success</em> count.</li>
+    </ol>
+  </div>
+  <div class="buttons">
+    <button class="button is-link" (click)="copy('payload')">
+      {{ payloadState }}
+    </button>
+  </div>
+  <details>
+    <summary>Standings JSON preview</summary>
+    <pre class="epgp-tools-preview">{{ payload }}</pre>
+  </details>
+
+  <h2 class="title is-5 mt-5">Item value overrides</h2>
+  @if (overrideRows.length === 0) {
+    <p>
+      No item has a price override in the TMB item notes, so no overrides are
+      needed — the roster's default slot values cover everything.
+    </p>
+  } @else {
+    <div class="content">
+      <ol>
+        <li>Run <code>/clm importcsv</code> in game.</li>
+        <li>
+          Copy the CSV below into <em>Input CSV Item value override data</em>.
+        </li>
+        <li>Pick the <em>Roster</em>, then press <em>Import CSV</em>.</li>
+      </ol>
+      <ul>
+        @for (row of overrideRows; track row.id) {
+          <li>{{ row.name }} ({{ row.id }}) — {{ row.price }} GP</li>
+        }
+      </ul>
+    </div>
+    <div class="buttons">
+      <button class="button is-link is-light" (click)="copy('override')">
+        {{ overrideState }}
+      </button>
+    </div>
+    <pre class="epgp-tools-preview">{{ overrideCsv }}</pre>
+  }
+}

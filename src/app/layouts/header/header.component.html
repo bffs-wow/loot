@@ -125,6 +125,13 @@
                       <a
                         class="navbar-item"
                         [routerLink]="['/admin']"
+                        [queryParams]="{ section: 'epgp-tools' }"
+                        >
+                        EPGP Imports
+                      </a>
+                      <a
+                        class="navbar-item"
+                        [routerLink]="['/admin']"
                         [queryParams]="{ section: 'tmb-import' }"
                         >
                         Import TMB Data
