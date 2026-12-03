@@ -7,4 +7,5 @@ export const environment = {
     'https://classic.warcraftlogs.com/character/us/nazgrim/',
   forgiveness: 1,
   tmbBaseUrl: 'https://thatsmybis.com/26483/best-friends/',
+  currentRaids: ['Barrow Deeps', 'Hyjal Summit', "Onyxia's Lair"],
 };

@@ -3,6 +3,7 @@ import isString from 'lodash-es/isString';
 import uniqBy from 'lodash-es/uniqBy';
 import { first, tap } from 'rxjs/operators';
 import { ItemService } from '../tmb/item.service';
+import { environment } from 'src/environments/environment';
 import { CsvItem } from '../tmb/models/item.interface';
 import { Zone } from './zone.interface';
 
@@ -34,7 +35,12 @@ export class ZoneService {
     itemService.allItems$
       .pipe(
         tap((items) => {
-          const byInstance = uniqBy(items, (i) => i.instance_name);
+          // Only the current tier is offered for browsing; historical items
+          // still resolve individually (receipts, search by id).
+          const current = items.filter((i) =>
+            environment.currentRaids.includes(i.instance_name)
+          );
+          const byInstance = uniqBy(current, (i) => i.instance_name);
 
           this.zones = byInstance
             .filter((i) => !!i.instance_name)
@@ -43,7 +49,9 @@ export class ZoneService {
               name: i.instance_name,
               slug: this.slugify(i.instance_name),
               itemSources: uniqBy(
-                items.filter((item) => item.instance_name === i.instance_name),
+                current.filter(
+                  (item) => item.instance_name === i.instance_name
+                ),
                 (item) => `${item.instance_name}${item.source_name}`
               )
                 .map((item) => item.source_name)
