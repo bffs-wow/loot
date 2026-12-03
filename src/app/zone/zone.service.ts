@@ -3,6 +3,7 @@ import isString from 'lodash-es/isString';
 import uniqBy from 'lodash-es/uniqBy';
 import { first, tap } from 'rxjs/operators';
 import { ItemService } from '../tmb/item.service';
+import { environment } from 'src/environments/environment';
 import { CsvItem } from '../tmb/models/item.interface';
 import { Zone } from './zone.interface';
 
@@ -17,57 +18,59 @@ const _sourceOrdering: { [source: string]: number } = {
 
 @Injectable({ providedIn: 'root' })
 export class ZoneService {
-  zones: Zone[] = [
-    {
-      zoneId: 6125,
-      name: 'Mogu\'shan Vaults Heroic',
-      slug: 'mogushan-vaults',
-      itemSources: []
-    },
-    {
-      zoneId: 6297,
-      name: 'Heart of Fear Heroic',
-      slug: 'heart-of-fear',
-      itemSources: []
-    },
-    {
-      zoneId: 6067,
-      name: 'Terrace of Endless Spring Heroic',
-      slug: 'terrace-of-endless-spring',
-      itemSources: []
-    },
-    {
-      zoneId: 6622,
-      name: 'Throne of Thunder Heroic',
-      slug: 'throne-of-thunder',
-      itemSources: []
-    },
-    {
-      zoneId: 6738,
-      name: 'Siege of Orgrimmar Heroic',
-      slug: 'siege-of-orgrimmar',
-      itemSources: []
-    },
-  ];
+  /**
+   * Zones are derived from the item data, not hardcoded: WoW Forever's raid
+   * list is discovered from imports (`Barrow Deeps`, `Hyjal Summit`, ...), so a
+   * static list would silently drop new raids and keep dead ones.
+   *
+   * `zoneId` is the Wowhead zone id used for the external link. Only zones we
+   * have mapped carry one; the template omits the link otherwise, because a
+   * wrong id would deep-link into an unrelated zone.
+   */
+  private readonly wowheadZoneIds: { [instanceName: string]: number } = {};
+
+  zones: Zone[] = [];
+
   constructor(itemService: ItemService) {
     itemService.allItems$
       .pipe(
         tap((items) => {
-          const sources = uniqBy(
-            items,
-            (i) => `${i.instance_name}${i.source_name}`
+          // Only the current tier is offered for browsing; historical items
+          // still resolve individually (receipts, search by id).
+          const current = items.filter((i) =>
+            environment.currentRaids.includes(i.instance_name)
           );
-          this.zones = this.zones.map((z) => {
-            z.itemSources = sources
-              .filter((s) => s.instance_name === z.name)
-              .map((s) => s.source_name)
-              .sort((a, b) => _sourceOrdering[a] - _sourceOrdering[b]);
-            return z;
-          });
+          const byInstance = uniqBy(current, (i) => i.instance_name);
+
+          this.zones = byInstance
+            .filter((i) => !!i.instance_name)
+            .map((i) => ({
+              zoneId: this.wowheadZoneIds[i.instance_name] || 0,
+              name: i.instance_name,
+              slug: this.slugify(i.instance_name),
+              itemSources: uniqBy(
+                current.filter(
+                  (item) => item.instance_name === i.instance_name
+                ),
+                (item) => `${item.instance_name}${item.source_name}`
+              )
+                .map((item) => item.source_name)
+                .filter((source) => !!source)
+                .sort((a, b) => (_sourceOrdering[a] || 0) - (_sourceOrdering[b] || 0)),
+            }))
+            .sort((a, b) => a.name.localeCompare(b.name));
         }),
         first()
       )
       .subscribe();
+  }
+
+  private slugify(name: string): string {
+    return name
+      .toLowerCase()
+      .replace(/['’.]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
   }
 
   getItemSource(item: CsvItem) {

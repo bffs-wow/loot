@@ -12,6 +12,13 @@ export const environment = {
   // Combined with the rolling attendance period, this detemines the "leniency rule" that allows for a number of absent/tardies
   forgiveness: 1,
   tmbBaseUrl: 'https://thatsmybis.com/26483/best-friends/',
+  /**
+   * Zones shown for browsing. Values MUST match the `instance_name` strings in
+   * the TMB item-notes export exactly, or the zone silently disappears. Loot
+   * for a raid only appears here once TMB knows the items (new tiers are
+   * discovered from imports).
+   */
+  currentRaids: ['Barrow Deeps', 'Hyjal Summit', "Onyxia's Lair"],
 };
 
 /*
