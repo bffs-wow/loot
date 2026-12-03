@@ -164,7 +164,7 @@ See the table below — export URLs, item-notes publication, cron jobs, `tmbBase
 | TMB | Attendance period = 5 weeks. Late / early / unprepared = 0.5 credit. Standby = full credit. |
 | TMB items | `officer_note` = numeric price override (e.g. `250`), or `free` / `nocost` to charge 0. These win over the slot table. No tier or chase labels are used. |
 | tmb-import | `EXPORT_DATA_URL` and `EXPORT_ITEMS_URL` point at the current guild; item-notes CSV published as `assets/tmb-item-notes.csv` |
-| Site | `tmbBaseUrl` and `currentRaids` match the current expansion |
+| Site | `tmbBaseUrl` = current guild; `currentRaids` = the **officially raided** instances. Browsing is filtered to these, so historical tiers disappear from the Raids dropdown while old items still resolve by id. Entries must match TMB's `instance_name` exactly, and a new tier only shows once TMB knows its loot (discovered from imports). |
 | Price table | `assets/epgp-prices.json` — slot id → GP. See [Changing a price](#changing-a-price). |
 | CLM roster | Point type EPGP, `minGP = 100`, `hardCap = 1000`, `weeklyCap = 200`, dynamic item values **off**, default slot values = the same prices as `epgp-prices.json` |
 | CLM integrations | Gargul integration **on**. Main-spec cases (reserved / prioritized / wishlisted / regular) map to the priced tier; **both off-spec cases map to `Award for free`**, which charges 0 GP. Price never varies by main-spec case. |
