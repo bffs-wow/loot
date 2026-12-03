@@ -4,14 +4,18 @@
       <div class="hero-body">
         <div class="container">
           <h1 class="title">
-            <a
-              title="Open Wowhead"
-            [href]="'https://www.wowhead.com/forever/zone=' + zone.zoneId"
-            target="_blank"
-            [appWowheadTooltip]="zone"
-            >{{ zone.name }} <fa-icon [icon]="faExternalLinkAlt"></fa-icon
-          ></a>
-        </h1>
+            @if (zone.zoneId) {
+              <a
+                title="Open Wowhead"
+                [href]="'https://www.wowhead.com/forever/zone=' + zone.zoneId"
+                target="_blank"
+                [appWowheadTooltip]="zone"
+                >{{ zone.name }} <fa-icon [icon]="faExternalLinkAlt"></fa-icon
+              ></a>
+            } @else {
+              {{ zone.name }}
+            }
+          </h1>
       </div>
     </div>
   </section>
