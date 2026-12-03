@@ -7,6 +7,7 @@ import {
   faSync,
   faFileExcel,
   faChartPie,
+  faChartBar,
   faChartLine,
   faUsers,
   faObjectGroup,
@@ -37,6 +38,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   faFileExcel = faFileExcel;
   faGroup = faObjectGroup;
   faChartPie = faChartPie;
+  faChartBar = faChartBar;
   faChartLine = faChartLine;
   faUsers = faUsers;
   faCog = faCog;

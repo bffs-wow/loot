@@ -1,0 +1,59 @@
+<section class="statistics">
+  <h1 class="title is-4">Statistics</h1>
+
+  @if (loading) {
+    <p>Loading TMB snapshot…</p>
+  } @else if (error) {
+    <div class="notification is-danger">{{ error }}</div>
+  } @else {
+    <div class="statistics-meta">
+      <span>Snapshot imported: <strong>{{ imported || 'unknown' }}</strong></span>
+      <span>Raiders: <strong>{{ rows.length }}</strong></span>
+      <span
+        >Items awarded: <strong>{{ totalReceived }}</strong> all-time ·
+        <strong>{{ totalReceivedInWindow }}</strong> in the last 35 days</span
+      >
+      <span
+        >Average attendance:
+        <strong>{{ averageAttendance | number: '1.0-1' }}%</strong></span
+      >
+    </div>
+
+    <div class="table-container">
+      <table class="table is-fullwidth is-striped is-hoverable">
+        <thead>
+          <tr>
+            <th>Raider</th>
+            <th>Class</th>
+            <th class="has-text-right">Raid credits</th>
+            <th class="has-text-right">Raids</th>
+            <th class="has-text-right">Benched</th>
+            <th class="has-text-right">Attendance</th>
+            <th class="has-text-right">Loot (all)</th>
+            <th class="has-text-right">Loot (35d)</th>
+            <th class="has-text-right">Off-spec</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.name) {
+            <tr>
+              <td>
+                <a [routerLink]="['/raider', row.name]"><strong>{{ row.name }}</strong></a>
+              </td>
+              <td>{{ row.className }}</td>
+              <td class="has-text-right">{{ row.credits }}</td>
+              <td class="has-text-right">{{ row.raidCount }}</td>
+              <td class="has-text-right">{{ row.benchedCount }}</td>
+              <td class="has-text-right">
+                {{ row.attendance * 100 | number: '1.0-1' }}%
+              </td>
+              <td class="has-text-right">{{ row.receivedAllTime }}</td>
+              <td class="has-text-right">{{ row.receivedInWindow }}</td>
+              <td class="has-text-right">{{ row.offspecCount }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
