@@ -224,12 +224,14 @@ Sequence: repair in TMB → publish → import. A repair made after the post-rai
 
 ## Changing a price
 
-Prices exist twice and both must be changed together:
+The default slot prices deliberately live in **two places**, and both must be changed together:
 
-1. `assets/epgp-prices.json` on the **gh-pages** branch — drives the site's EPGP calculation. Editing there takes effect on the next page load, no rebuild.
-2. CLM roster → **Default slot values** — drives the live charge when Gargul awards. Bulk alternative: generate `itemId,base,small,medium,large,max` rows and run `/clm importcsv`.
+1. `assets/epgp-prices.json` on the **gh-pages** branch — drives the site's EPGP calculation. Editing takes effect on the next page load, no rebuild.
+2. CLM roster → **Default slot values** — drives the live charge when Gargul awards.
 
-If they drift, the PR raiders see during a raid differs from the PR the next import computes. For a single awkward item, prefer a TMB `officer_note` override: it changes only the site side, so use it for refunds and one-offs rather than for durable pricing. (Drift tracking: issue #20.)
+This duplication is accepted, not accidental. CLM's standings import sets roster configuration but **not** item values, and default slot values have no import channel at all. The workaround — generating a `/clm importcsv` override row for every known item so defaults become importable — is rejected: hundreds of per-item override entries cause in-game performance problems (the same pathology we hit with Gargul priority lists).
+
+So after changing either side, verify the other by reading the current table: `/admin?section=egpg-tools` prints the effective slot prices straight from `epgp-prices.json`, which is the list to mirror into CLM. Drift shows up as live PR disagreeing with the next import's PR.
 
 ### Item value overrides (`/clm importcsv`)
 

@@ -19,6 +19,25 @@
     </div>
   }
 
+  <h2 class="title is-5">Slot prices</h2>
+  <div class="content">
+    <p class="is-size-7">
+      The values in <code>epgp-prices.json</code>. CLM's roster &rarr;
+      <em>Default slot values</em> must mirror them (Base column, other tiers 0):
+      nothing in the standings import sets item values.
+    </p>
+  </div>
+  <table class="table is-narrow is-fullwidth">
+    <tbody>
+      @for (row of priceRows; track row.slot) {
+        <tr>
+          <td>{{ row.slot }}</td>
+          <td class="has-text-right">{{ row.gp }} GP</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
   <h2 class="title is-5">Standings</h2>
   <div class="content">
     <ol>
