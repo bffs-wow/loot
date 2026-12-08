@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { EpgpDataService } from './epgp-data.service';
+import { PriceConfig, slotName } from './epgp.math';
 
 /**
  * Officer tooling for the EPGP pipeline: the /clm importgeneric standings
@@ -19,6 +20,7 @@ export class EpgpToolsComponent implements OnInit {
   overrideRows: { id: number; name: string; price: number }[] = [];
   unpriced: { raider: string; itemId: number; slot: string }[] = [];
   imported = '';
+  priceRows: { slot: string; gp: number }[] = [];
   payloadState = 'Copy standings JSON';
   overrideState = 'Copy override CSV';
   loading = true;
@@ -33,10 +35,19 @@ export class EpgpToolsComponent implements OnInit {
         this.overrideRows = data.overrideRows;
         this.unpriced = data.unpriced;
         this.imported = data.imported;
+        this.priceRows = this.describePrices(data.prices);
         this.loading = false;
       },
       error: () => (this.loading = false),
     });
+  }
+
+  private describePrices(prices: PriceConfig): { slot: string; gp: number }[] {
+    const rows = Object.entries(prices.slotPrices)
+      .map(([id, gp]) => ({ slot: slotName(Number(id)), gp }))
+      .sort((a, b) => b.gp - a.gp || a.slot.localeCompare(b.slot));
+    rows.push({ slot: 'token / quest item', gp: prices.tokenPrice });
+    return rows;
   }
 
   copy(target: 'payload' | 'override'): void {
