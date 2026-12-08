@@ -1,0 +1,43 @@
+@if (!loaded) {
+  <p>Loading…</p>
+} @else if (error) {
+  <div class="notification is-danger">{{ error }}</div>
+} @else {
+  <div class="table-container">
+    <table class="table is-fullwidth is-striped is-hoverable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Raider</th>
+          <th class="is-hidden-mobile">Class</th>
+          <th class="has-text-right">EP</th>
+          <th class="has-text-right">GP</th>
+          <th class="has-text-right">PR</th>
+          <th class="has-text-right is-hidden-mobile">Loot (35d)</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (raider of standings; track raider.name; let i = $index) {
+          <tr>
+            <td>{{ i + 1 }}</td>
+            <td>
+              <a [routerLink]="['/raider', raider.name]"
+                ><strong>{{ raider.name }}</strong></a
+              >
+            </td>
+            <td class="is-hidden-mobile">{{ raider.className }}</td>
+            <td class="has-text-right">{{ raider.ep }}</td>
+            <td class="has-text-right">{{ raider.gp }}</td>
+            <td class="has-text-right">
+              <span [class]="prClass(raider.pr)"
+                >{{ raider.pr | number: '1.2-2' }}</span
+              >
+            </td>
+            <td class="has-text-right is-hidden-mobile">{{ raider.pricedItems }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="is-size-7 has-text-grey">Data as of {{ imported || 'unknown' }}.</p>
+}
