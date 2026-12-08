@@ -1,19 +1,19 @@
 @if (state.raiders$ | async; as raiders) {
   <section class="section">
     <div class="columns">
-      <div class="column is-9">
-        <article class="box is-dark">
-          <app-loot-feed></app-loot-feed>
+      <div class="column is-8">
+        <article class="box">
+          <p class="title">EPGP standings</p>
+          <p class="is-size-7 mb-4">
+            Priority is EP / GP over the last 35 days. Full page:
+            <a [routerLink]="['/epgp']">EPGP</a>.
+          </p>
+          <app-epgp-standings></app-epgp-standings>
         </article>
       </div>
-      <div class="column">
-        <article class="box is-dark">
-          <p class="title is-5">EPGP</p>
-          <p>
-            Priority is EP / GP over the last 35 days. Standings, the import
-            payload and item prices all live on the
-            <a [routerLink]="['/epgp']">EPGP page</a>.
-          </p>
+      <div class="column is-4">
+        <article class="box">
+          <app-loot-feed></app-loot-feed>
         </article>
       </div>
     </div>
