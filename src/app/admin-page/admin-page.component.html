@@ -1,4 +1,19 @@
 <div class="container box">
+  <div class="tabs">
+    <ul>
+      <li [class.is-active]="section === 'epgp-tools'">
+        <a [routerLink]="['/admin']" [queryParams]="{ section: 'epgp-tools' }"
+          >EPGP imports</a
+        >
+      </li>
+      <li [class.is-active]="section === 'tmb-import'">
+        <a [routerLink]="['/admin']" [queryParams]="{ section: 'tmb-import' }"
+          >TMB data</a
+        >
+      </li>
+    </ul>
+  </div>
+
   @if (section === 'epgp-tools') {
     <app-epgp-tools></app-epgp-tools>
   }
