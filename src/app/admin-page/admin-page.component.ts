@@ -8,13 +8,14 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EpgpToolsComponent } from '../epgp/epgp-tools.component';
+import { LootMergeComponent } from '../tmb/loot-merge.component';
 
 @Component({
   selector: 'app-admin-page',
   templateUrl: './admin-page.component.html',
   styleUrls: ['./admin-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.Default,
-  imports: [EpgpToolsComponent, RouterLink],
+  imports: [EpgpToolsComponent, LootMergeComponent, RouterLink],
 })
 export class AdminPageComponent implements OnInit {
   section = '';

@@ -132,6 +132,13 @@
                       <a
                         class="navbar-item"
                         [routerLink]="['/admin']"
+                        [queryParams]="{ section: 'loot-merge' }"
+                        >
+                        Merge Loot Exports
+                      </a>
+                      <a
+                        class="navbar-item"
+                        [routerLink]="['/admin']"
                         [queryParams]="{ section: 'tmb-import' }"
                         >
                         Import TMB Data

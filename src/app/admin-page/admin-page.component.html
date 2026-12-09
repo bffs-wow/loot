@@ -6,6 +6,11 @@
           >EPGP imports</a
         >
       </li>
+      <li [class.is-active]="section === 'loot-merge'">
+        <a [routerLink]="['/admin']" [queryParams]="{ section: 'loot-merge' }"
+          >Loot merge</a
+        >
+      </li>
       <li [class.is-active]="section === 'tmb-import'">
         <a [routerLink]="['/admin']" [queryParams]="{ section: 'tmb-import' }"
           >TMB data</a
@@ -14,6 +19,9 @@
     </ul>
   </div>
 
+  @if (section === 'loot-merge') {
+    <app-loot-merge></app-loot-merge>
+  }
   @if (section === 'epgp-tools') {
     <app-epgp-tools></app-epgp-tools>
   }
