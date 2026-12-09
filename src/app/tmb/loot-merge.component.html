@@ -1,0 +1,67 @@
+<h1>Merge loot exports</h1>
+<div class="content">
+  <p>
+    Paste one or more Gargul TMB exports stacked on top of each other — headers
+    are optional and may repeat. Rows that appear more than once are collapsed;
+    rows sharing day, character and item but differing otherwise are listed for
+    review instead of being silently removed.
+  </p>
+  <p class="is-size-7">
+    Expected columns: <code>dateTime,character,itemID,offspec,id</code>
+  </p>
+</div>
+
+<textarea
+  class="textarea"
+  rows="10"
+  placeholder="dateTime,character,itemID,offspec,id&#10;2026-12-09,Goatlord,19019,0,4f2a..."
+  [(value)]="input"
+  (input)="input = $any($event.target).value"
+></textarea>
+
+<div class="buttons mt-3">
+  <button class="button is-link" [disabled]="!input.trim()" (click)="merge()">
+    Dedupe
+  </button>
+  @if (result) {
+    <button class="button is-link is-light" (click)="copy()">
+      {{ copyState }}
+    </button>
+  }
+</div>
+
+@if (result) {
+  <div class="notification is-info is-light">
+    {{ result.parsedRows }} row(s) parsed · {{ result.uniqueRows }} unique ·
+    {{ result.exactDuplicates }} duplicate(s) removed
+    @if (result.malformed) {
+      · <strong>{{ result.malformed }} malformed line(s) skipped</strong>
+    }
+  </div>
+
+  @if (result.review.length) {
+    <div class="notification is-warning">
+      <p>
+        {{ result.review.length }} row(s) share day, character and item with
+        another row but are not identical — check these before importing:
+      </p>
+      <ul>
+        @for (group of result.review; track group.key) {
+          <li>
+            <code>{{ group.key }}</code>
+            <ul>
+              @for (row of group.rows; track row) {
+                <li><code>{{ row }}</code></li>
+              }
+            </ul>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  <details open>
+    <summary>Deduped CSV</summary>
+    <pre class="loot-merge-preview">{{ result.csv }}</pre>
+  </details>
+}
