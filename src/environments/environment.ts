@@ -5,10 +5,8 @@
 export const environment = {
   production: false,
   cache_bust: '18',
-  logsGuildUrl:
-    'https://classic.warcraftlogs.com/guild/rankings/798734/latest/',
-  logsCharacterBaseUrl:
-    'https://classic.warcraftlogs.com/character/us/nazgrim/',
+  logsGuildUrl: 'https://forever.warcraftlogs.com/guild/id/835626',
+  logsCharacterSearchUrl: 'https://forever.warcraftlogs.com/search?term=',
   // Combined with the rolling attendance period, this detemines the "leniency rule" that allows for a number of absent/tardies
   forgiveness: 1,
   tmbBaseUrl: 'https://thatsmybis.com/26483/best-friends/',
