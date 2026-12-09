@@ -2,14 +2,16 @@
   <p>Loading…</p>
 } @else {
   <h1>EPGP imports</h1>
-  <p class="has-text-grey is-size-7">Data as of {{ imported || 'unknown' }}.</p>
+  <p class="has-text-grey is-size-7 mb-4">
+    Data as of {{ imported || 'unknown' }}.
+  </p>
 
   @if (unpriced.length > 0) {
     <div class="notification is-warning">
       <p>
-        {{ unpriced.length }} receipt(s) inside the window have no known slot
-        price and were charged 0 GP. Add an <code>officer_note</code> override
-        in TMB, or fix the slot table in <code>epgp-prices.json</code>.
+        <strong>{{ unpriced.length }} receipt(s)</strong> inside the window have
+        no known slot price and were charged 0 GP. Fix the slot table below or
+        add an <code>officer_note</code> override in TMB.
       </p>
       <ul>
         @for (u of unpriced; track u.raider + u.itemId) {
@@ -19,69 +21,70 @@
     </div>
   }
 
-  <h2 class="title is-5">Slot prices</h2>
-  <div class="content">
-    <p class="is-size-7">
+  <div class="columns">
+    <div class="column">
+      <p class="title is-5">Standings</p>
+      <p class="is-size-7 mb-3">
+        <code>/clm importgeneric</code> &rarr; <em>Input JSON exported
+        standings</em> &rarr; <em>Import</em>.
+      </p>
+      <button class="button is-link is-medium is-fullwidth" (click)="copy('payload')">
+        {{ payloadState }}
+      </button>
+      <details class="mt-3">
+        <summary class="is-size-7">Preview</summary>
+        <pre class="epgp-tools-preview">{{ payload }}</pre>
+      </details>
+    </div>
+
+    <div class="column">
+      <p class="title is-5">Item value overrides</p>
+      @if (overrideRows.length === 0) {
+        <p class="is-size-7">
+          None needed — no item has a price override in the TMB item notes, so
+          the roster's default slot values cover everything.
+        </p>
+      } @else {
+        <p class="is-size-7 mb-3">
+          {{ overrideRows.length }} item(s). <code>/clm importcsv</code> &rarr;
+          <em>Input CSV Item value override data</em> &rarr; pick the
+          <em>Roster</em> &rarr; <em>Import CSV</em>.
+        </p>
+        <button
+          class="button is-link is-light is-medium is-fullwidth"
+          (click)="copy('override')"
+        >
+          {{ overrideState }}
+        </button>
+        <details class="mt-3">
+          <summary class="is-size-7">Items and CSV</summary>
+          <ul class="epgp-tools-list">
+            @for (row of overrideRows; track row.id) {
+              <li>{{ row.name }} ({{ row.id }}) — {{ row.price }} GP</li>
+            }
+          </ul>
+          <pre class="epgp-tools-preview">{{ overrideCsv }}</pre>
+        </details>
+      }
+    </div>
+  </div>
+
+  <details class="epgp-tools-prices">
+    <summary>Slot prices (reference)</summary>
+    <p class="is-size-7 mt-2">
       The values in <code>epgp-prices.json</code>. CLM's roster &rarr;
       <em>Default slot values</em> must mirror them (Base column, other tiers 0):
       nothing in the standings import sets item values.
     </p>
-  </div>
-  <table class="table is-narrow is-fullwidth">
-    <tbody>
-      @for (row of priceRows; track row.slot) {
-        <tr>
-          <td>{{ row.slot }}</td>
-          <td class="has-text-right">{{ row.gp }} GP</td>
-        </tr>
-      }
-    </tbody>
-  </table>
-
-  <h2 class="title is-5">Standings</h2>
-  <div class="content">
-    <ol>
-      <li>Run <code>/clm importgeneric</code> in game.</li>
-      <li>Copy the JSON below into <em>Input JSON exported standings</em>.</li>
-      <li>Press <em>Import</em> and check the <em>Success</em> count.</li>
-    </ol>
-  </div>
-  <div class="buttons">
-    <button class="button is-link" (click)="copy('payload')">
-      {{ payloadState }}
-    </button>
-  </div>
-  <details>
-    <summary>Standings JSON preview</summary>
-    <pre class="epgp-tools-preview">{{ payload }}</pre>
-  </details>
-
-  <h2 class="title is-5 mt-5">Item value overrides</h2>
-  @if (overrideRows.length === 0) {
-    <p>
-      No item has a price override in the TMB item notes, so no overrides are
-      needed — the roster's default slot values cover everything.
-    </p>
-  } @else {
-    <div class="content">
-      <ol>
-        <li>Run <code>/clm importcsv</code> in game.</li>
-        <li>
-          Copy the CSV below into <em>Input CSV Item value override data</em>.
-        </li>
-        <li>Pick the <em>Roster</em>, then press <em>Import CSV</em>.</li>
-      </ol>
-      <ul>
-        @for (row of overrideRows; track row.id) {
-          <li>{{ row.name }} ({{ row.id }}) — {{ row.price }} GP</li>
+    <table class="table is-narrow is-fullwidth">
+      <tbody>
+        @for (row of priceRows; track row.slot) {
+          <tr>
+            <td>{{ row.slot }}</td>
+            <td class="has-text-right">{{ row.gp }} GP</td>
+          </tr>
         }
-      </ul>
-    </div>
-    <div class="buttons">
-      <button class="button is-link is-light" (click)="copy('override')">
-        {{ overrideState }}
-      </button>
-    </div>
-    <pre class="epgp-tools-preview">{{ overrideCsv }}</pre>
-  }
+      </tbody>
+    </table>
+  </details>
 }
