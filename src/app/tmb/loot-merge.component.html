@@ -46,12 +46,22 @@
         another row but are not identical — check these before importing:
       </p>
       <ul>
-        @for (group of result.review; track group.key) {
-          <li>
-            <code>{{ group.key }}</code>
+        @for (group of reviewRows; track group.key) {
+          <li class="mb-3">
+            <strong>{{ group.rows[0].character }}</strong>
+            on {{ group.rows[0].date }}:
             <ul>
-              @for (row of group.rows; track row) {
-                <li><code>{{ row }}</code></li>
+              @for (row of group.rows; track row.id) {
+                <li>
+                  <a
+                    [href]="'https://www.wowhead.com/forever/item=' + row.itemId"
+                    target="_blank"
+                    [appWowheadTooltip]="row.tooltip"
+                    >item {{ row.itemId }}</a
+                  >
+                  — {{ row.offspec ? 'off-spec' : 'main spec' }} · id
+                  <code>{{ row.id }}</code>
+                </li>
               }
             </ul>
           </li>
