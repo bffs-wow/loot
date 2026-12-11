@@ -11,6 +11,7 @@ import {
   parseItemNotesCsv,
   parsePriceConfig,
   priceFor,
+  receiptReceivedAt,
   WINDOW_DAYS,
 } from '../src/app/epgp/epgp.math.ts';
 
@@ -93,9 +94,12 @@ const raiders = [
     attendance_percentage: 1,
     raid_count: 10,
     received: [
-      { item_id: 100, inventory_type: 17, received_at: daysAgo(34) }, // 200, in
-      { item_id: 101, inventory_type: 9, received_at: daysAgo(36) }, // 10, out
-      { item_id: 100, inventory_type: 17, received_at: daysAgo(WINDOW_DAYS) }, // boundary: in
+      // TMB nests the date under pivot; this is the shape that reaches the site.
+      { item_id: 100, inventory_type: 17, pivot: { received_at: daysAgo(34) } }, // 200, in
+      { item_id: 101, inventory_type: 9, pivot: { received_at: daysAgo(36) } }, // 10, out
+      { item_id: 100, inventory_type: 17, pivot: { received_at: daysAgo(WINDOW_DAYS) } }, // boundary: in
+      // Flat fallback still accepted.
+      { item_id: 102, inventory_type: 9, received_at: daysAgo(1) }, // 10, in
     ],
   },
   {
@@ -103,7 +107,7 @@ const raiders = [
     class: 'Mage',
     attendance_percentage: 1,
     raid_count: 12,
-    received: [{ item_id: 22376, inventory_type: 0, received_at: daysAgo(1) }], // 250 via note
+    received: [{ item_id: 22376, inventory_type: 0, pivot: { received_at: daysAgo(1) } }], // 250 via note
   },
   {
     name: 'Offspec',
@@ -112,9 +116,9 @@ const raiders = [
     raid_count: 10,
     received: [
       // off-spec award: free, even though a two-hand would cost 200
-      { item_id: 200, inventory_type: 17, received_at: daysAgo(1), pivot: { is_offspec: 1 } },
+      { item_id: 200, inventory_type: 17, pivot: { received_at: daysAgo(1), is_offspec: 1 } },
       // 'free' officer note: also free
-      { item_id: 22726, inventory_type: 0, received_at: daysAgo(1) },
+      { item_id: 22726, inventory_type: 0, pivot: { received_at: daysAgo(1) } },
     ],
   },
   {
@@ -122,7 +126,7 @@ const raiders = [
     class: 'Rogue',
     attendance_percentage: 0.5,
     raid_count: 3,
-    received: [{ item_id: 555, inventory_type: 99, received_at: daysAgo(2) }],
+    received: [{ item_id: 555, inventory_type: 99, pivot: { received_at: daysAgo(2) } }],
   },
 ];
 
@@ -130,12 +134,17 @@ const standings = computeStandings(raiders as never, notes, now);
 const byName = Object.fromEntries(standings.map((s) => [s.name, s]));
 
 assert.equal(byName['Veteran'].ep, 1000, 'full attendance at 10 credits');
-assert.equal(byName['Veteran'].gp, 100 + 200 + 200, 'receipts inside window only');
-assert.equal(byName['Veteran'].pr, 2, 'PR = 1000 / 500');
+assert.equal(byName['Veteran'].gp, 100 + 200 + 200 + 10, 'pivot-nested dates honoured');
+assert.equal(byName['Veteran'].pr, 1.96, 'PR = 1000 / 510');
 assert.equal(byName['Capped'].ep, 1000, 'EP capped at 1000');
 assert.equal(byName['Capped'].gp, 350, 'officer note price applied');
 assert.equal(byName['Unpriced'].unpriced.length, 1, 'unknown slot surfaced');
 assert.equal(byName['Unpriced'].unpriced[0].slot, 'inventory_type 99', 'slot name reported');
+assert.equal(
+  receiptReceivedAt({ item_id: 1, pivot: { received_at: '2026-12-10 00:00:00' } }) !== undefined,
+  true,
+  'receiptReceivedAt reads TMB pivot shape'
+);
 assert.equal(byName['Unpriced'].gp, 100, 'unpriced receipts do not charge');
 assert.equal(byName['Unpriced'].ep, 150, 'half credit: 0.5 x 3 x 100');
 assert.equal(byName['Offspec'].gp, 100, 'off-spec and free-note awards charge nothing');

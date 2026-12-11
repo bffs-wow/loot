@@ -193,6 +193,8 @@ Mirrors [Cycle](#cycle). Order matters: the after-raid phase is the one that mus
 
 No administration happens here — everything is already recorded and published. This phase only moves numbers into the game.
 
+**One thing decides whether tonight's awards are recorded at all:** CLM must have a **raid created and in progress** for the roster. Nothing auto-creates one — it comes from the Raid panel in CLM. Without it, every Gargul award is dropped (`RaidManager:GetProfileRaid` returns nil) with a debug-only message, and loot silently never reaches CLM.
+
 1. On the site's EPGP page, press **Copy import JSON**, then in game: `/clm importgeneric` → paste into the *Input JSON exported standings* box → Import.
 2. Verify CLM standings: EP, GP, PR populated; filter `in raid`; sort by PR descending.
 3. Announce: rolls decide interest, PR decides between rollers. Pull.
@@ -281,6 +283,10 @@ Tier tokens are a different case and are *not* free: the token is the priced ite
 | GP wrong after import | receipts missing in TMB | export receipts, publish, import |
 | Duplicate loot rows in TMB | CLM TMB export enabled | disable it |
 | Award did not charge | raider has no CLM profile | complete an import first |
+| Award produced no CLM record at all | no active CLM raid for the roster | create/start the raid in CLM's Raid panel before pulling |
+| Award produced no CLM record at all | Gargul integration off, or the award case is still `None` | Integrations → Gargul Integration: enable, map all six cases |
+| Award produced no CLM record at all | award not broadcast | officer must be ML/assist (or a solo award) so Gargul broadcasts |
+| GP on the site never moves despite receipts | receipt dates not read (older builds) | fixed: dates live at `pivot.received_at` |
 | Wrong amount charged | missing slot price, missing item override, or award cases mapped to different tiers | fix price / mapping |
 | CLM and site GP disagree | live charges between imports | expected; import resets to windowed GP |
 | Site `/epgp` shows unpriced receipts | slot id absent from `epgp-prices.json` | add the slot or an `officer_note` override |

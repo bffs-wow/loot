@@ -169,9 +169,19 @@ export interface ItemNote {
 export interface Receipt {
   item_id: number;
   inventory_type?: number;
+  /** Flat form, used by fixtures; TMB actually nests these under `pivot`. */
   received_at?: string;
-  /** TMB receipt audit record; `is_offspec = 1` means an off-spec award. */
-  pivot?: { is_offspec?: number };
+  pivot?: {
+    /** TMB stores the award date here (e.g. "2026-12-10 00:00:00"). */
+    received_at?: string;
+    /** `is_offspec = 1` means an off-spec award. */
+    is_offspec?: number;
+  };
+}
+
+/** TMB nests the award date under `pivot`; accept the flat form too. */
+export function receiptReceivedAt(receipt: Receipt): number | undefined {
+  return parseReceivedAt(receipt.pivot?.received_at ?? receipt.received_at);
 }
 
 export interface RaiderInput {
@@ -294,7 +304,7 @@ export function computeRaider(
   const unpriced: UnpricedReceipt[] = [];
 
   for (const receipt of raider.received || []) {
-    const at = parseReceivedAt(receipt.received_at);
+    const at = receiptReceivedAt(receipt);
     if (at === undefined || at < cutoff) continue;
 
     // Off-spec awards are free: no GP charge, whatever the slot price says.
