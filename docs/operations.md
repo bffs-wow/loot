@@ -193,6 +193,8 @@ Mirrors [Cycle](#cycle). Order matters: the after-raid phase is the one that mus
 
 No administration happens here — everything is already recorded and published. This phase only moves numbers into the game.
 
+**One CLM raid per concurrent WoW raid group.** A CLM raid mirrors the WoW raid roster of its owner (*assistant* who is *raid leader* or *master looter*): `UpdateRaiderList` diffs the live WoW roster and adds joiners / removes leavers. Because a profile can only be in one CLM raid at a time and leaving removes membership, a 40-man that splits into two 20s running at the same time needs **two** CLM raids — each with its own assistant owner creating and starting it from the Raids panel. One raid is enough when groups run sequentially (a 40 → 20/10 where the split-off group finishes for the night), or after a re-merge.
+
 **One thing decides whether tonight's awards are recorded at all:** CLM must have a **raid created and in progress** for the roster. Nothing auto-creates one — it comes from the Raid panel in CLM. Without it, every Gargul award is dropped (`RaidManager:GetProfileRaid` returns nil) with a debug-only message, and loot silently never reaches CLM.
 
 1. On the site's EPGP page, press **Copy import JSON**, then in game: `/clm importgeneric` → paste into the *Input JSON exported standings* box → Import.
