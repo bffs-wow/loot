@@ -195,6 +195,14 @@ No administration happens here — everything is already recorded and published.
 
 **One thing decides whether tonight's awards are recorded at all:** CLM must have a **raid created and in progress** for the roster. Nothing auto-creates one — it comes from the Raid panel in CLM. Without it, every Gargul award is dropped (`RaidManager:GetProfileRaid` returns nil) with a debug-only message, and loot silently never reaches CLM.
 
+**One CLM raid per concurrent WoW raid group — required for live GP.** A CLM raid mirrors the WoW raid roster of its *owner*: an assistant who is raid leader or master looter (`IsRaidOwner`). On roster changes the owner's client diffs the live WoW roster against the CLM raid and adds joiners / drops leavers. A profile belongs to only one CLM raid at a time, and leavers become *standby*, not raid members — and the Gargul mirror requires `GetProfileRaid`, so a group without its own CLM raid gets **no live GP updates** that night (its loot still reaches TMB via `/gl export` and prices correctly at the next import).
+
+Split-night procedure:
+1. **40-man start:** the raid leader/ML (an assistant) opens CLM → Raids, creates a raid on roster `Main`, starts it while in the WoW raid. All 40 join the CLM raid.
+2. **Split into 20s:** the group that still contains the original owner stays on that CLM raid (leavers drop off automatically). Each *other* group needs its own assistant (raid leader/ML, **not** the 40-raid's owner — a client can own only one active CLM raid) to create and start a second CLM raid while in their group.
+3. **Further splits / merges:** same rule per concurrent group; after a re-merge the surviving owner's roster update re-adds everyone, and the spare raid can be ended.
+4. **End of night:** each raid owner ends their CLM raid.
+
 1. On the site's EPGP page, press **Copy import JSON**, then in game: `/clm importgeneric` → paste into the *Input JSON exported standings* box → Import.
 2. Verify CLM standings: EP, GP, PR populated; filter `in raid`; sort by PR descending.
 3. Announce: rolls decide interest, PR decides between rollers. Pull.
