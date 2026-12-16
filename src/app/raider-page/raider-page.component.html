@@ -91,33 +91,70 @@
           <div class="column is-4">
             <div class="box">
               <p class="title">Loot History</p>
-              @for (row of receipts$ | async; track row.loot) {
-                <article class="media">
-                  <div class="media-content">
-                    <div class="content">
-                      <h4 class="is-size-5 receipt-line">
-                        <strong
-                          ><a
-                          [appWowheadTooltip]="row.loot"
-                      [routerLink]="[
-                        '/item',
-                        row.loot.parent_item_id || row.loot.item_id
-                      ]"
-                          >{{ row.loot.name }}
-                        </a></strong
-                        >
-                        <span
-                          class="tag is-small receipt-price"
-                          [ngClass]="priceTagClass(row.price)"
-                          >{{ priceLabel(row.price) }}</span
-                        >
-                        <small class="has-text-grey"
-                          >{{ row.loot.pivot.received_at | date }}</small
-                        >
-                      </h4>
+              @if (receipts$ | async; as rows) {
+                @for (row of inWindowRows(rows); track row.loot) {
+                  <article class="media">
+                    <div class="media-content">
+                      <div class="content">
+                        <h4 class="is-size-5 receipt-line">
+                          <strong
+                            ><a
+                              [appWowheadTooltip]="row.loot"
+                              [routerLink]="[
+                                '/item',
+                                row.loot.parent_item_id || row.loot.item_id
+                              ]"
+                              >{{ row.loot.name }}
+                            </a></strong
+                          >
+                          <span
+                            class="tag is-small receipt-price"
+                            [ngClass]="priceTagClass(row.price)"
+                            >{{ priceLabel(row.price) }}</span
+                          >
+                          <small class="has-text-grey"
+                            >{{ row.loot.pivot.received_at | date }}</small
+                          >
+                        </h4>
+                      </div>
                     </div>
-                  </div>
-                </article>
+                  </article>
+                }
+
+                @if (expiredRows(rows).length) {
+                  <hr />
+                  <p class="is-size-7 has-text-grey mb-2">
+                    Older than 35 days — no longer counts toward GP or PR
+                  </p>
+                  @for (row of expiredRows(rows); track row.loot) {
+                    <article class="media receipt-expired">
+                      <div class="media-content">
+                        <div class="content">
+                          <h4 class="is-size-5 receipt-line">
+                            <strong
+                              ><a
+                                [appWowheadTooltip]="row.loot"
+                                [routerLink]="[
+                                  '/item',
+                                  row.loot.parent_item_id || row.loot.item_id
+                                ]"
+                                >{{ row.loot.name }}
+                              </a></strong
+                            >
+                            <span
+                              class="tag is-small is-light has-text-grey receipt-price"
+                              title="Outside the 35-day window — no longer affects GP or PR"
+                              >{{ priceLabel(row.price) }}</span
+                            >
+                            <small class="has-text-grey"
+                              >{{ row.loot.pivot.received_at | date }}</small
+                            >
+                          </h4>
+                        </div>
+                      </div>
+                    </article>
+                  }
+                }
               }
             </div>
           </div>
