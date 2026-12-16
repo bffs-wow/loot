@@ -6,7 +6,7 @@ export const environment = {
   production: false,
   cache_bust: '18',
   logsGuildUrl: 'https://forever.warcraftlogs.com/guild/id/835626',
-  logsCharacterSearchUrl: 'https://forever.warcraftlogs.com/search?term=',
+  logsCharacterBaseUrl: 'https://forever.warcraftlogs.com/character/us/normal/',
   tmbBaseUrl: 'https://thatsmybis.com/26483/best-friends/',
   /**
    * Zones shown for browsing. Values MUST match the `instance_name` strings in
