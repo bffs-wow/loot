@@ -1,45 +1,55 @@
 <div class="container box">
-  <div class="columns is-multiline">
-    @for (class of allClasses; track class) {
-      <div class="column is-6">
-        @if (makeClassObs(class) | async; as raiders) {
-          <nav
-            class="panel is-primary"
-            >
+  @if (!loaded) {
+    <p>Loading…</p>
+  } @else {
+    <div class="columns is-multiline">
+      @for (section of sections; track section.cls) {
+        <div class="column is-6">
+          <nav class="panel is-primary">
             <p class="panel-heading">
               <img
                 height="15"
                 width="15"
-                [src]="'./assets/images/class-icons/tiny/' + class + '.gif'"
-                />
-              &nbsp; {{ class }} <small>({{ raiders.length }})</small>
+                [src]="'./assets/images/class-icons/tiny/' + section.cls + '.gif'"
+              />
+              &nbsp; {{ section.cls }}
+              <small>({{ section.rows.length }})</small>
             </p>
-            @for (raider of raiders; track raider) {
-              <a
-                class="panel-block"
-                [routerLink]="['/raider', raider.name]"
-                >
+            @for (row of section.rows; track row.name) {
+              <a class="panel-block" [routerLink]="['/raider', row.name]">
                 <nav class="level">
                   <div class="level-left">
-                    <div class="level-item">{{ raider.name }}</div>
+                    <div class="level-item">{{ row.name }}</div>
                   </div>
                   <div class="level-right">
                     <div class="level-item">
-                      <span class="tag" [title]="raider.archetype"
-                        >{{ raider.spec }} &nbsp;
-                        <fa-icon [icon]="getIcon(raider.archetype)"></fa-icon
-                        ></span>
-                      </div>
-                      <div class="level-item">
-                        <span class="tag">{{ raider.attendance_points }}</span>
-                      </div>
+                      <span class="tag" [title]="row.archetype"
+                        >{{ row.spec }} &nbsp;
+                        <fa-icon [icon]="getIcon(row.archetype)"></fa-icon
+                      ></span>
                     </div>
-                  </nav>
-                </a>
-              }
-            </nav>
-          }
+                    <div class="level-item">
+                      @if (row.standing; as s) {
+                        <span
+                          class="tag is-dark"
+                          title="EP / GP = Priority Rating"
+                        >
+                          {{ s.ep }} / {{ s.gp }} =
+                          <strong class="ml-1">{{
+                            s.pr | number: '1.2-2'
+                          }}</strong>
+                        </span>
+                      } @else {
+                        <span class="tag">—</span>
+                      }
+                    </div>
+                  </div>
+                </nav>
+              </a>
+            }
+          </nav>
         </div>
       }
     </div>
-  </div>
+  }
+</div>

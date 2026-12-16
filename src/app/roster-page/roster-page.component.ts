@@ -8,16 +8,25 @@ import {
 import { map } from 'rxjs/operators';
 import { Class } from '../loot-list/models/class.model';
 import { StateService } from '../state/state.service';
-import { AsyncPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { EpgpDataService } from '../epgp/epgp-data.service';
+import { RaiderStanding } from '../epgp/epgp.math';
+
+interface RosterRow {
+  name: string;
+  spec: string;
+  archetype: string;
+  standing: RaiderStanding | undefined;
+}
 
 @Component({
   selector: 'app-roster-page',
   templateUrl: './roster-page.component.html',
   styleUrls: ['./roster-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.Default,
-  imports: [RouterLink, FaIconComponent, AsyncPipe]
+  imports: [RouterLink, FaIconComponent, DecimalPipe],
 })
 export class RosterPageComponent implements OnInit {
   /**
@@ -37,25 +46,46 @@ export class RosterPageComponent implements OnInit {
     Class.Druid,
   ];
 
-  /** Only classes that actually have raiders, so empty panels disappear. */
-  allClasses: Class[] = [];
-  constructor(private stateService: StateService) { }
+  /** class -> rows, only classes that have raiders, sorted by PR. */
+  sections: { cls: Class; rows: RosterRow[] }[] = [];
+  loaded = false;
+
+  constructor(
+    private stateService: StateService,
+    private epgpData: EpgpDataService
+  ) {}
 
   ngOnInit(): void {
-    this.stateService.raiders$.subscribe((raiders) => {
-      const present = new Set(raiders.map((r) => r.class));
-      this.allClasses = this.classOrder.filter((cls) => present.has(cls));
-    });
-  }
+    this.epgpData.load().subscribe((data) => {
+      this.stateService.raiders$.subscribe((raiders) => {
+        const byClass = new Map<Class, RosterRow[]>();
+        const standings = data.standingsByName;
 
-  makeClassObs(cls: Class) {
-    return this.stateService.raiders$.pipe(
-      map((raiders) =>
-        raiders
-          .filter((r) => r.class === cls)
-          .sort((a, b) => b.attendance_points - a.attendance_points)
-      )
-    );
+        for (const raider of raiders) {
+          const cls = raider.class as Class;
+          const standing = standings.get(raider.name);
+          const row: RosterRow = {
+            name: raider.name,
+            spec: raider.spec,
+            archetype: raider.archetype,
+            standing,
+          };
+          byClass.set(cls, [...(byClass.get(cls) || []), row]);
+        }
+
+        this.sections = this.classOrder
+          .filter((cls) => byClass.has(cls))
+          .map((cls) => ({
+            cls,
+            rows: (byClass.get(cls) || []).sort(
+              (a, b) =>
+                (b.standing?.pr ?? -1) - (a.standing?.pr ?? -1) ||
+                a.name.localeCompare(b.name)
+            ),
+          }));
+        this.loaded = true;
+      });
+    });
   }
 
   getIcon(archetype) {
