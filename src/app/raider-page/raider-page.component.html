@@ -125,32 +125,9 @@
             <div class="box">
               <p class="title">Attendance</p>
               <div class="field is-grouped is-grouped-multiline">
-                <div class="control">
-                  @if (maxAttendancePoints$ | async; as maxAttendancePoints) {
-                    <div
-                      class="tags has-addons"
-                      >
-                      <span class="tag is-medium is-dark">Attendance Points</span>
-                      <span
-                        class="tag is-medium"
-                  [ngClass]="
-                    getAttendancePointsClass(
-                      raider.attendance_points,
-                      maxAttendancePoints.points
-                    )
-                  "
-                        >{{ raider.attendance_points }}/{{
-                        maxAttendancePoints.points
-                        }}</span
-                        >
-                      </div>
-                    }
-                  </div>
                   <div class="control">
                     <div class="tags has-addons">
-                      <span class="tag is-medium is-dark"
-                        >Attendance Percententage</span
-                        >
+                      <span class="tag is-medium is-dark">Attendance</span>
                         <span
                           class="tag is-medium"
                   [ngClass]="

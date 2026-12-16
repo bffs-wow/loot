@@ -138,7 +138,6 @@ export interface Raider {
   /**
    * Our calculated attendance points (attendance_percentage * raid_count)
    */
-  attendance_points: number;
   /**
    * Wishlisted items which have not yet been received.
    */

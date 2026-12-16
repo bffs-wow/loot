@@ -12,7 +12,7 @@ interface Receipt {
 interface RaiderStats {
   name: string;
   className: string;
-  credits: number;
+  ep: number;
   raidCount: number;
   benchedCount: number;
   attendance: number;
@@ -64,7 +64,7 @@ export class StatisticsPageComponent implements OnInit {
           this.averageAttendance = this.rows.length
             ? this.rows.reduce((n, r) => n + r.attendance, 0) / this.rows.length
             : 0;
-          this.rows.sort((a, b) => b.credits - a.credits || a.name.localeCompare(b.name));
+          this.rows.sort((a, b) => b.ep - a.ep || a.name.localeCompare(b.name));
           this.loading = false;
         },
         error: (err) => {
@@ -91,10 +91,13 @@ export class StatisticsPageComponent implements OnInit {
         return {
           name: raider.name,
           className: raider.class,
-          credits:
+          // Attendance is not a point system of its own: credits convert to EP.
+          ep: Math.min(
+            1000,
             Math.round(
               (raider.attendance_percentage || 0) * (raider.raid_count || 0) * 100
-            ) / 100,
+            )
+          ),
           raidCount: raider.raid_count || 0,
           benchedCount: raider.benched_count || 0,
           attendance: raider.attendance_percentage || 0,
