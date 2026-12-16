@@ -21,12 +21,14 @@ import { NgClass, AsyncPipe, PercentPipe, DatePipe } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { WowheadTooltipDirective } from '../shared-components/wowhead-tooltips/wowhead-tooltip.directive';
 import { EpgpDataService } from '../epgp/epgp-data.service';
-import { receiptPrice, ReceiptPrice, RaiderStanding } from '../epgp/epgp.math';
+import { receiptPrice, receiptReceivedAt, ReceiptPrice, RaiderStanding, WINDOW_DAYS } from '../epgp/epgp.math';
 import { DecimalPipe } from '@angular/common';
 
 export interface ReceiptRow {
   loot: Raider['received'][number];
   price: ReceiptPrice | null;
+  /** Older than the 35-day window: still listed, but no longer hits GP/PR. */
+  inWindow: boolean;
 }
 
 @Component({
@@ -62,17 +64,32 @@ export class RaiderPageComponent implements OnInit {
       )
     );
 
-    // Per-receipt GP, so history reads like a ledger instead of a list of names.
+    // Per-receipt GP, newest first, with the 35-day window marked so history
+    // reads as a ledger: what still counts, and what has aged out.
     this.receipts$ = combineLatest([this.raider$, epgp$]).pipe(
-      map(([raider, data]) =>
-        !raider
-          ? []
-          : (raider.received || []).map((loot) => ({
-              loot,
-              price: receiptPrice(loot, data.notes, data.prices),
-            }))
-      )
+      map(([raider, data]) => {
+        if (!raider) return [];
+        const cutoff = Date.now() - WINDOW_DAYS * 24 * 60 * 60 * 1000;
+        return (raider.received || [])
+          .map((loot) => ({
+            loot,
+            price: receiptPrice(loot, data.notes, data.prices),
+            inWindow: (receiptReceivedAt(loot) ?? 0) >= cutoff,
+          }))
+          .sort(
+            (a, b) =>
+              (receiptReceivedAt(b.loot) ?? 0) - (receiptReceivedAt(a.loot) ?? 0)
+          );
+      })
     );
+  }
+
+  inWindowRows(rows: ReceiptRow[]): ReceiptRow[] {
+    return rows.filter((r) => r.inWindow);
+  }
+
+  expiredRows(rows: ReceiptRow[]): ReceiptRow[] {
+    return rows.filter((r) => !r.inWindow);
   }
 
   priceTagClass(price: ReceiptPrice | null): string {

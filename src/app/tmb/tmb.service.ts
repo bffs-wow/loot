@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map, shareReplay, switchMap, tap } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
-import Swal from 'sweetalert2';
+import { toast } from '../shared/toast';
 import { CacheService } from '../cache/cache.service';
 import { sha256 } from '../util';
 import { Raider, WishlistItem } from './models/tmb.interface';
@@ -182,20 +182,16 @@ export class TmbService {
         // if today is thursday and the cache is 1+ days old (it must always be updated after tuesday)
         (today.getDay() == 4 && daysCached > 1)
       ) {
-        Swal.fire({
-          position: 'top-end',
-          toast: true,
+        toast({
           icon: 'warning',
           title: 'The TMB data may be out of date!',
-          showConfirmButton: true,
+          showConfirmButton: false,
           timer: 15000,
         });
       }
     }
     if (!cachedSha || newSha !== cachedSha.sha) {
-      Swal.fire({
-        position: 'top-end',
-        toast: true,
+      toast({
         icon: 'success',
         title: 'The TMB data was updated!',
         showConfirmButton: false,
