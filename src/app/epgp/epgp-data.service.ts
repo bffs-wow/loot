@@ -16,6 +16,8 @@ import {
 
 export interface EpgpData {
   standings: RaiderStanding[];
+  standingsByName: Map<string, RaiderStanding>;
+  notes: Map<number, ItemNote>;
   imported: string;
   payload: string;
   overrideCsv: string;
@@ -60,6 +62,8 @@ export class EpgpDataService {
 
         return {
           standings,
+          standingsByName: new Map(standings.map((s) => [s.name, s])),
+          notes: noteMap,
           imported: data?.imported || '',
           payload: JSON.stringify(buildImportPayload(standings), null, 2),
           overrideCsv: overrides.csv,
