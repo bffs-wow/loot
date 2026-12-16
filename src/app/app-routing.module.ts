@@ -6,6 +6,7 @@ import { ItemPageComponent } from './item-page/item-page.component';
 import { RaiderPageComponent } from './raider-page/raider-page.component';
 import { RosterPageComponent } from './roster-page/roster-page.component';
 import { EpgpPageComponent } from './epgp/epgp-page.component';
+import { GpPricesComponent } from './epgp/gp-prices.component';
 import { StatisticsPageComponent } from './statistics/statistics-page.component';
 
 const routes: Routes = [
@@ -33,6 +34,10 @@ const routes: Routes = [
   {
     path: 'epgp',
     component: EpgpPageComponent,
+  },
+  {
+    path: 'gp-prices',
+    component: GpPricesComponent,
   },
   {
     path: 'statistics',

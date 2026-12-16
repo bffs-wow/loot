@@ -1,0 +1,40 @@
+<div class="container box">
+  <h1 class="title is-4">GP Slot Prices</h1>
+  <p class="epgp-intro">
+    These are the default GP costs per slot. Items with an officer note override
+    (in TMB) will show that override price instead. Token items (inventory_type 0)
+    use the token price.
+  </p>
+
+  <div class="table-container">
+    <table class="table is-fullwidth is-striped is-hoverable">
+      <thead>
+        <tr>
+          <th>Slot ID</th>
+          <th>Slot Name</th>
+          <th class="has-text-right">GP Cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of prices$ | async; track row.slot) {
+          <tr>
+            <td>{{ row.slot }}</td>
+            <td>{{ row.name }}</td>
+            <td class="has-text-right">
+              @if (row.price === 0) {
+                <span class="has-text-grey">— (free / not priced)</span>
+              } @else {
+                <strong>{{ row.price }} GP</strong>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <p class="is-size-7 has-text-grey">
+    Source: <code>assets/epgp-prices.json</code> (editable on gh-pages branch without rebuild).
+    Per-item overrides come from the officer note field in TMB.
+  </p>
+</div>
