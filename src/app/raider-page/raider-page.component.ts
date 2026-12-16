@@ -93,7 +93,7 @@ export class RaiderPageComponent implements OnInit {
       name = raiderToWowNameMap[name];
     }
 
-    return `${environment.logsCharacterSearchUrl}${encodeURIComponent(name)}`;
+    return `${environment.logsCharacterBaseUrl}${encodeURIComponent(name)}`;
   }
 
   makeTmbUrl(raider: Raider) {
