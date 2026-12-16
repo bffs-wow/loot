@@ -9,13 +9,11 @@ import add from 'date-fns/add';
 export interface AppState {
   selectedRaiderName: string;
   raiders: Raider[];
-  maxAttendancePoints: number;
   autoUpdate: boolean;
 }
 const _initialState: AppState = {
   selectedRaiderName: null,
   raiders: [],
-  maxAttendancePoints: 0,
   autoUpdate: false,
 };
 
@@ -37,7 +35,6 @@ export class StateService {
   );
   raiders$ = this.state$.pipe(map((s) => s.raiders));
 
-  maxAttendancePoints$ = this.state$.pipe(map((s) => s.maxAttendancePoints));
 
   autoUpdate$ = this.state.pipe(
     map((s) => s.autoUpdate),
