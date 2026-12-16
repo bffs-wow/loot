@@ -39,5 +39,20 @@
       </tbody>
     </table>
   </div>
-  <p class="is-size-7 has-text-grey">Data as of {{ imported || 'unknown' }}.</p>
+  <details class="epgp-price-summary mt-4">
+    <summary>GP cost by slot</summary>
+    <table class="table is-narrow is-fullwidth mt-3">
+      <tbody>
+        @for (group of priceGroups; track group.gp) {
+          <tr>
+            <td class="has-text-right" style="width: 6rem">
+              <strong>{{ group.gp }} GP</strong>
+            </td>
+            <td>{{ group.label }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </details>
+  <p class="is-size-7 has-text-grey mt-2">Data as of {{ imported || 'unknown' }}.</p>
 }

@@ -10,6 +10,8 @@ import {
   DEFAULT_PRICES,
   parseItemNotesCsv,
   parsePriceConfig,
+  buildInventoryTypeMap,
+  lookupItemPrice,
   priceFor,
   receiptReceivedAt,
   WINDOW_DAYS,
@@ -195,5 +197,29 @@ for (const player of roster.standings.player) {
   assert.equal(typeof player.points, 'number');
   assert.equal(typeof player.spent, 'number');
 }
+
+// --- item page price lookup ---
+const invTypes = buildInventoryTypeMap([
+  {
+    name: 'X',
+    received: [{ item_id: 19019, inventory_type: 17 }],
+    wishlist: [{ item_id: 9, inventory_type: 9 }],
+  },
+] as never);
+assert.equal(invTypes.get(19019), 17, 'received item slot indexed');
+assert.equal(invTypes.get(9), 9, 'wishlist item slot indexed');
+
+const okPrice = lookupItemPrice(19019, invTypes, notes, DEFAULT_PRICES)!;
+assert.deepEqual(okPrice, { gp: 200, slot: 'two-hand', overridden: false });
+
+const overridePrice = lookupItemPrice(22376, invTypes, notes, DEFAULT_PRICES)!;
+assert.equal(overridePrice.gp, 250, 'officer note beats the slot table');
+assert.equal(overridePrice.overridden, true);
+
+const freePrice = lookupItemPrice(22726, invTypes, notes, DEFAULT_PRICES)!;
+assert.equal(freePrice.gp, 0, 'free override');
+
+// Slot unknown and no note -> no price at all, never "unknown slot".
+assert.equal(lookupItemPrice(424242, invTypes, notes, DEFAULT_PRICES), null);
 
 console.log('epgp math self-check passed');

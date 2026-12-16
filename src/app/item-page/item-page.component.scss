@@ -1,12 +1,6 @@
-.tag.is-large {
-  font-size: 1.5rem;
-  padding: 0.75rem 1rem;
-}
 
-.tag .fa-icon {
-  margin-right: 0.5rem;
-}
-
-.columns.is-vcentered {
+.item-actions .item-price {
+  display: flex;
   align-items: center;
+  margin-left: 0.5rem;
 }

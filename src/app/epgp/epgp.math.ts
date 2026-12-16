@@ -434,3 +434,59 @@ export function buildImportPayload(
     },
   };
 }
+
+export interface ItemPriceInfo {
+  gp: number;
+  /** Human slot name, or 'officer note' when the item's slot is unknown. */
+  slot: string;
+  overridden: boolean;
+}
+
+/**
+ * TMB exports raiders, with items nested under `received` and `wishlist`.
+ * Build item id -> inventory_type from both so an item page can price itself.
+ */
+export function buildInventoryTypeMap(raiders: any[]): Map<number, number> {
+  const map = new Map<number, number>();
+  for (const raider of raiders || []) {
+    for (const list of [raider.received, raider.wishlist]) {
+      for (const item of list || []) {
+        const id = Number(item?.item_id);
+        const type = item?.inventory_type;
+        if (Number.isFinite(id) && type !== undefined && type !== null) {
+          map.set(id, Number(type));
+        }
+      }
+    }
+  }
+  return map;
+}
+
+/**
+ * Price shown on an item page: officer note override wins, then the slot
+ * table. Returns null when the slot is unknown, so the page shows nothing
+ * rather than a misleading "unknown slot".
+ */
+export function lookupItemPrice(
+  itemId: number,
+  inventoryTypes: Map<number, number>,
+  notes: Map<number, ItemNote>,
+  prices: PriceConfig = DEFAULT_PRICES
+): ItemPriceInfo | null {
+  const inventoryType = inventoryTypes.get(itemId);
+  const slot = inventoryType === undefined ? 'officer note' : slotName(inventoryType);
+  const override = notes.get(itemId)?.officerNote?.trim().toLowerCase();
+
+  if (override === 'free' || override === 'nocost') {
+    return { gp: 0, slot, overridden: true };
+  }
+  if (override) {
+    const numeric = Number(override);
+    if (Number.isFinite(numeric)) return { gp: numeric, slot, overridden: true };
+  }
+
+  if (inventoryType === undefined) return null;
+  const price = priceFor(inventoryType, undefined, prices);
+  if (price === undefined) return null;
+  return { gp: price, slot, overridden: false };
+}
