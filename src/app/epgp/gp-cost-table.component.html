@@ -1,0 +1,28 @@
+@if (!loaded) {
+  <p>Loading…</p>
+} @else if (error) {
+  <div class="notification is-danger">{{ error }}</div>
+} @else {
+  <table class="table is-fullwidth is-striped is-hoverable">
+    <thead>
+      <tr>
+        <th class="has-text-right">GP</th>
+        <th>Slots</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (group of priceGroups; track group.gp) {
+        <tr>
+          <td class="has-text-right" style="width: 6rem">
+            <strong>{{ group.gp }}</strong>
+          </td>
+          <td>{{ group.label }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p class="is-size-7 has-text-grey">
+    Off-spec awards are free. Officer note overrides in TMB take precedence over
+    the slot price for individual items.
+  </p>
+}

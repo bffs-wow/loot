@@ -1,9 +1,28 @@
 <div class="container box">
-  <h1 class="title is-4">EPGP standings</h1>
-  <p class="epgp-intro">
-    Priority is <strong>EP / GP</strong>: attendance points against the points
-    spent on loot, counted over the last 35 days. GP starts at 100 for everyone.
-  </p>
+  <h1 class="title is-4">EPGP</h1>
 
-  <app-epgp-standings></app-epgp-standings>
+  <div class="tabs is-boxed">
+    <ul>
+      <li [class.is-active]="tab === 'standings'">
+        <a (click)="tab = 'standings'">Standings</a>
+      </li>
+      <li [class.is-active]="tab === 'gp-costs'">
+        <a (click)="tab = 'gp-costs'">GP costs</a>
+      </li>
+    </ul>
+  </div>
+
+  @if (tab === 'standings') {
+    <p class="epgp-intro">
+      Priority is <strong>EP / GP</strong>: effort points against the points
+      spent on loot, counted over the last 35 days. GP starts at 100 for
+      everyone.
+    </p>
+    <app-epgp-standings></app-epgp-standings>
+  } @else {
+    <p class="epgp-intro">
+      GP charged per slot. Off-spec awards cost nothing.
+    </p>
+    <app-gp-cost-table></app-gp-cost-table>
+  }
 </div>
