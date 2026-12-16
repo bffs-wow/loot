@@ -1,3 +1,8 @@
 :host {
   display: block;
 }
+
+.epgp-price-summary summary {
+  cursor: pointer;
+  font-weight: 600;
+}
