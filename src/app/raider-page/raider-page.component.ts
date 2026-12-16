@@ -20,16 +20,26 @@ import { TmbService } from '../tmb/tmb.service';
 import { NgClass, AsyncPipe, PercentPipe, DatePipe } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { WowheadTooltipDirective } from '../shared-components/wowhead-tooltips/wowhead-tooltip.directive';
+import { EpgpDataService } from '../epgp/epgp-data.service';
+import { receiptPrice, ReceiptPrice, RaiderStanding } from '../epgp/epgp.math';
+import { DecimalPipe } from '@angular/common';
+
+export interface ReceiptRow {
+  loot: Raider['received'][number];
+  price: ReceiptPrice | null;
+}
 
 @Component({
     selector: 'app-raider-page',
     templateUrl: './raider-page.component.html',
     styleUrls: ['./raider-page.component.scss'],
     changeDetection: ChangeDetectionStrategy.Default,
-    imports: [FaIconComponent, WowheadTooltipDirective, RouterLink, NgClass, AsyncPipe, PercentPipe, DatePipe]
+    imports: [FaIconComponent, WowheadTooltipDirective, RouterLink, NgClass, AsyncPipe, PercentPipe, DatePipe, DecimalPipe]
 })
 export class RaiderPageComponent implements OnInit {
   raider$: Observable<Raider>;
+  standing$: Observable<RaiderStanding | undefined>;
+  receipts$: Observable<ReceiptRow[]>;
   faChartLine = faChartLine;
   faShieldAlt = faShieldAlt;
 
@@ -40,13 +50,45 @@ export class RaiderPageComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private state: StateService
+    private state: StateService,
+    private epgpData: EpgpDataService
   ) {}
 
   ngOnInit(): void {
     this.raider$ = combineLatest([this.route.params, this.state.raiders$]).pipe(
       map(([params, raiders]) => raiders.find((l) => l.name === params.name))
     );
+
+    // Current EP / GP / PR from the same computation as the standings table.
+    const epgp$ = this.epgpData.load();
+    this.standing$ = combineLatest([this.raider$, epgp$]).pipe(
+      map(([raider, data]) =>
+        raider ? data.standingsByName.get(raider.name) : undefined
+      )
+    );
+
+    // Per-receipt GP, so history reads like a ledger instead of a list of names.
+    this.receipts$ = combineLatest([this.raider$, epgp$]).pipe(
+      map(([raider, data]) =>
+        !raider
+          ? []
+          : (raider.received || []).map((loot) => ({
+              loot,
+              price: receiptPrice(loot, data.notes, data.prices),
+            }))
+      )
+    );
+  }
+
+  priceTagClass(price: ReceiptPrice | null): string {
+    if (!price) return 'is-light';
+    return price.gp === 0 ? 'is-light has-text-grey' : 'is-info';
+  }
+
+  priceLabel(price: ReceiptPrice | null): string {
+    if (!price) return '—';
+    if (price.gp === 0) return price.note === 'off-spec' ? '0 GP (off-spec)' : '0 GP (free)';
+    return `${price.gp} GP`;
   }
 
   makeLogsUrl(raider: Raider) {

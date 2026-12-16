@@ -2,3 +2,18 @@
 .hero {
   border-radius: cv.getVar("radius-large");
 }
+
+.epgp-tags {
+  margin-top: 0.75rem;
+}
+
+.receipt-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.receipt-price {
+  font-weight: 400;
+}

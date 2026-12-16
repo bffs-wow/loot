@@ -37,6 +37,15 @@
                 </li>
               </ul>
             </div>
+            @if (standing$ | async; as standing) {
+              <div class="tags epgp-tags">
+                <span class="tag is-dark">EP {{ standing.ep }}</span>
+                <span class="tag is-dark">GP {{ standing.gp }}</span>
+                <span class="tag is-info"
+                  >PR {{ standing.pr | number: '1.2-2' }}</span
+                >
+              </div>
+            }
           </div>
         </div>
       </section>
@@ -44,28 +53,67 @@
         <div class="columns">
           <div class="column is-5">
             <div class="box">
+              <p class="title">EPGP</p>
+              @if (standing$ | async; as standing) {
+                <div class="content">
+                  <p class="is-size-7">
+                    Counted over the last 35 days. GP starts at 100 for
+                    everyone; off-spec awards are free.
+                  </p>
+                  <table class="table is-narrow is-fullwidth">
+                    <tbody>
+                      <tr>
+                        <td>Raid credits</td>
+                        <td class="has-text-right">{{ standing.credits }}</td>
+                      </tr>
+                      <tr>
+                        <td>Effort Points (EP)</td>
+                        <td class="has-text-right">{{ standing.ep }}</td>
+                      </tr>
+                      <tr>
+                        <td>Gear Points (GP)</td>
+                        <td class="has-text-right">{{ standing.gp }}</td>
+                      </tr>
+                      <tr>
+                        <td>Priority Rating (PR)</td>
+                        <td class="has-text-right">
+                          {{ standing.pr | number: '1.2-2' }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <p class="has-text-grey">No EPGP record for this raider.</p>
+              }
             </div>
           </div>
           <div class="column is-4">
             <div class="box">
               <p class="title">Loot History</p>
-              @for (loot of raider.received; track loot) {
+              @for (row of receipts$ | async; track row.loot) {
                 <article class="media">
                   <div class="media-content">
                     <div class="content">
-                      <h4 class="is-size-4">
+                      <h4 class="is-size-5 receipt-line">
                         <strong
                           ><a
-                          [appWowheadTooltip]="loot"
+                          [appWowheadTooltip]="row.loot"
                       [routerLink]="[
                         '/item',
-                        loot.parent_item_id || loot.item_id
+                        row.loot.parent_item_id || row.loot.item_id
                       ]"
-                          >{{ loot.name }}
+                          >{{ row.loot.name }}
                         </a></strong
                         >
-                        -
-                        <small>{{ loot.pivot.received_at | date }}</small>
+                        <span
+                          class="tag is-small receipt-price"
+                          [ngClass]="priceTagClass(row.price)"
+                          >{{ priceLabel(row.price) }}</span
+                        >
+                        <small class="has-text-grey"
+                          >{{ row.loot.pivot.received_at | date }}</small
+                        >
                       </h4>
                     </div>
                   </div>

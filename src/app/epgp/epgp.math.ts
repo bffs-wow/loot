@@ -490,3 +490,38 @@ export function lookupItemPrice(
   if (price === undefined) return null;
   return { gp: price, slot, overridden: false };
 }
+
+export interface ReceiptPrice {
+  gp: number;
+  /** Human reason when the receipt is not charged at its slot price. */
+  note?: 'off-spec' | 'free';
+}
+
+/**
+ * GP charged for one receipt: off-spec is always free, then an officer note
+ * override, then the slot price. Returns null when the slot is unknown and no
+ * override exists, so the UI can omit the price instead of showing 0.
+ */
+export function receiptPrice(
+  receipt: {
+    item_id: number;
+    inventory_type?: number;
+    pivot?: { is_offspec?: number };
+  },
+  notes: Map<number, ItemNote>,
+  prices: PriceConfig = DEFAULT_PRICES
+): ReceiptPrice | null {
+  if (receipt.pivot?.is_offspec === 1) return { gp: 0, note: 'off-spec' };
+
+  const override = notes.get(receipt.item_id)?.officerNote?.trim().toLowerCase();
+  if (override === 'free' || override === 'nocost') return { gp: 0, note: 'free' };
+  if (override) {
+    const numeric = Number(override);
+    if (Number.isFinite(numeric)) return { gp: numeric };
+  }
+
+  const price = priceFor(receipt.inventory_type, undefined, prices);
+  if (price === undefined) return null;
+  if (price === 0) return { gp: 0, note: 'free' };
+  return { gp: price };
+}

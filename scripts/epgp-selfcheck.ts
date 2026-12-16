@@ -13,6 +13,7 @@ import {
   buildInventoryTypeMap,
   lookupItemPrice,
   priceFor,
+  receiptPrice,
   receiptReceivedAt,
   WINDOW_DAYS,
 } from '../src/app/epgp/epgp.math.ts';
@@ -221,5 +222,32 @@ assert.equal(freePrice.gp, 0, 'free override');
 
 // Slot unknown and no note -> no price at all, never "unknown slot".
 assert.equal(lookupItemPrice(424242, invTypes, notes, DEFAULT_PRICES), null);
+
+// --- per-receipt GP for the raider history ---
+assert.deepEqual(
+  receiptPrice({ item_id: 999, inventory_type: 17 }, notes),
+  { gp: 200 },
+  'slot price charged'
+);
+assert.deepEqual(
+  receiptPrice({ item_id: 999, inventory_type: 17, pivot: { is_offspec: 1 } }, notes),
+  { gp: 0, note: 'off-spec' },
+  'off-spec is always free, even for a two-hand'
+);
+assert.deepEqual(
+  receiptPrice({ item_id: 22726, inventory_type: 0 }, notes),
+  { gp: 0, note: 'free' },
+  'free officer note'
+);
+assert.deepEqual(
+  receiptPrice({ item_id: 22376, inventory_type: 0 }, notes),
+  { gp: 250 },
+  'numeric officer note override'
+);
+assert.equal(
+  receiptPrice({ item_id: 111, inventory_type: 99 }, notes),
+  null,
+  'unknown slot returns null rather than 0 GP'
+);
 
 console.log('epgp math self-check passed');
