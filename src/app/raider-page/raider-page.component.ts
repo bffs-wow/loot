@@ -43,11 +43,6 @@ export class RaiderPageComponent implements OnInit {
   faChartLine = faChartLine;
   faShieldAlt = faShieldAlt;
 
-  // Wrap in an object to use within *ngIf
-  maxAttendancePoints$ = this.state.maxAttendancePoints$.pipe(
-    map((points) => ({ points }))
-  );
-
   constructor(
     private route: ActivatedRoute,
     private state: StateService,
@@ -110,16 +105,6 @@ export class RaiderPageComponent implements OnInit {
       return 'is-success';
     }
     if (percentage > 0.75) {
-      return 'is-warning';
-    }
-    return 'is-danger';
-  }
-
-  getAttendancePointsClass(points: number, max: number) {
-    if (points >= max) {
-      return 'is-success';
-    }
-    if (points > max * 0.75) {
       return 'is-warning';
     }
     return 'is-danger';
