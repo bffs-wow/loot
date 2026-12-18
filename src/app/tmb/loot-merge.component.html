@@ -1,10 +1,11 @@
 <h1>Merge loot exports</h1>
 <div class="content">
   <p>
-    Paste one or more Gargul TMB exports stacked on top of each other — headers
-    are optional and may repeat. Rows that appear more than once are collapsed;
-    rows sharing day, character and item but differing otherwise are listed for
-    review instead of being silently removed.
+    Paste one or more Gargul TMB exports stacked on top of each other — Discord
+    message headers and other chatter are ignored, CSV headers are optional and
+    may repeat. Rows that appear more than once are collapsed; rows sharing day,
+    character and item but differing otherwise are listed for review instead of
+    being silently removed.
   </p>
   <p class="is-size-7">
     Expected columns: <code>dateTime,character,itemID,offspec,id</code>
@@ -34,6 +35,9 @@
   <div class="notification is-info is-light">
     {{ result.parsedRows }} row(s) parsed · {{ result.uniqueRows }} unique ·
     {{ result.exactDuplicates }} duplicate(s) removed
+    @if (result.ignored) {
+      · {{ result.ignored }} non-CSV line(s) ignored
+    }
     @if (result.malformed) {
       · <strong>{{ result.malformed }} malformed line(s) skipped</strong>
     }
