@@ -36,6 +36,8 @@ export interface LootMergeResult {
   uniqueRows: number;
   exactDuplicates: number;
   malformed: number;
+  /** Non-CSV lines (Discord headers, chatter, markdown) skipped without alarm. */
+  ignored: number;
   /** Same day / character / item but different rows - needs a human. */
   review: LootMergeReview[];
 }
@@ -52,18 +54,35 @@ export interface LootMergeResult {
 export function mergeLootCsv(input: string): LootMergeResult {
   const rows: string[] = [];
   let malformed = 0;
+  let ignored = 0;
 
-  for (const rawLine of input.replace(/\r/g, '').split('\n')) {
+  // Discord copies carry invisible characters and non-breaking spaces.
+  const cleaned = input
+    .replace(/\r/g, '')
+    .replace(/[\u200b\u200c\u200d\ufeff]/g, '')
+    .replace(/\u00a0/g, ' ');
+
+  for (const rawLine of cleaned.split('\n')) {
     const line = rawLine.trim();
     if (!line) continue;
-    if (line.toLowerCase().startsWith('datetime,')) continue;
+    if (/^datetime\s*,/i.test(line)) continue;
 
     const cols = splitCsvLine(line).map((c) => c.replace(/^"|"$/g, '').trim());
-    if (cols.length !== 5 || !cols[0] || !cols[1] || !cols[2]) {
+    const looksLikeRow =
+      cols.length === 5 &&
+      /^\d{4}-\d{2}-\d{2}$/.test(cols[0]) &&
+      /^\d+$/.test(cols[2]) &&
+      cols[1].length > 0;
+
+    if (looksLikeRow) {
+      rows.push(cols.join(','));
+    } else if (cols.length === 5) {
+      // Five columns but not a valid award row: worth flagging.
       malformed++;
-      continue;
+    } else {
+      // Discord message headers, chatter, code fences, markdown.
+      ignored++;
     }
-    rows.push(cols.join(','));
   }
 
   const seen = new Set<string>();
@@ -93,6 +112,7 @@ export function mergeLootCsv(input: string): LootMergeResult {
     uniqueRows: unique.length,
     exactDuplicates: rows.length - unique.length,
     malformed,
+    ignored,
     review,
   };
 }
