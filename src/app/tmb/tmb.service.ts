@@ -7,9 +7,7 @@ import { toast } from '../shared/toast';
 import { CacheService } from '../cache/cache.service';
 import { sha256 } from '../util';
 import { Raider, WishlistItem } from './models/tmb.interface';
-import { ITEM_RESTRICTIONS } from './item-restrictions';
 import { Class } from '../loot-list/models/class.model';
-import { ItemService } from './item.service';
 import { StateService } from '../state/state.service';
 
 type TmbShaCache = {
@@ -66,8 +64,7 @@ export class TmbService {
   constructor(
     private http: HttpClient,
     private cacheService: CacheService,
-    private state: StateService,
-    private itemService: ItemService
+    private state: StateService
   ) { }
 
   getRaiders(): Observable<Raider[]> {
@@ -88,60 +85,6 @@ export class TmbService {
     this.refresh$.next();
   }
 
-  getItemRestrictions(itemId: string | number) {
-    return ITEM_RESTRICTIONS[itemId];
-  }
-
-  /**
-   * Throws errors into the console if the item is not valid for the provided class
-   */
-  validateItemRestrictions(
-    itemId: string | number,
-    cls: Class,
-    opts?: {
-      wishList?: WishlistItem[];
-      quiet?: boolean;
-    }
-  ) {
-    const errors: string[] = [];
-    const restrictions = this.getItemRestrictions(itemId);
-    // If there are no restrictions, just return
-    if (!restrictions) {
-      return errors;
-    }
-    // If there are any entries in the allowed classes array, then only those classes may list the item
-    if (restrictions.allowedClasses?.length) {
-      if (!restrictions.allowedClasses.includes(cls)) {
-        const msg = `(${restrictions.ITEM_NAME} - ${itemId}) not in allowedClasses: ${cls}`;
-        errors.push(msg);
-        !opts?.quiet && console.error(msg);
-      }
-    }
-    // If there are any entries in the restricted classes array, only those classes MAY NOT list the item
-    if (restrictions.restrictedClasses?.length) {
-      if (restrictions.restrictedClasses.includes(cls)) {
-        const msg = `(${restrictions.ITEM_NAME} - ${itemId}) is in restrictedClasses: ${cls}`;
-        errors.push(msg);
-        !opts?.quiet && console.error(msg);
-      }
-    }
-    // If a wishlist was provided, check that there aren't too many of this item on the list
-    if (opts?.wishList) {
-      const wishListItems = opts.wishList.filter((i) => i.item_id == itemId);
-      if (wishListItems.length > restrictions.allowedRankings) {
-        const msg = `(${restrictions.ITEM_NAME} - ${itemId}) too many items listed: ${wishListItems.length} > ${restrictions.allowedRankings}`;
-        errors.push(msg);
-        !opts?.quiet && console.error(msg);
-      }
-    }
-
-    return errors;
-  }
-
-  /**
-   * Normalise what the UI reads. Wishlist ranking no longer exists under
-   * EPGP, so this only instantiates dates on received items.
-   */
   private processRaiders(tmbData: Raider[]) {
     return tmbData.map((raider) => {
       raider.received = raider.received.map((ri) => {

@@ -1,25 +1,60 @@
 # Best Friends Loot
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 10.0.4.
+Angular site for the guild's WoW Forever loot system: EPGP standings, loot history, and the
+officer tooling that feeds Core Loot Manager (CLM) and merges Gargul exports.
 
-The app is published to Github Pages, here: https://bffs-wow.github.io/loot/home
+Published at https://bffs-wow.github.io/loot/home.
 
-## Development server
+## How it fits together
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+```
+TMB (attendance + loot receipts)
+  │  tmb-import job → publishes assets to the gh-pages branch
+  ▼
+site assets: tmb-data.json, tmb-item-notes.csv, epgp-prices.json
+  │  computed in the browser (epgp.math.ts)
+  ▼
+EP / GP / PR  →  standings, roster, raider pages, item prices
+  │  officer copies from /admin
+  ▼
+CLM  /clm importgeneric   (standings)   and   /clm importcsv  (item overrides)
+```
 
-## Code scaffolding
+- **EP** = `100 × attendance credits` over the last 35 days (TMB aggregates the attendance window)
+- **GP** = `100 + Σ item prices` for receipts inside the 35-day window (off-spec is free)
+- **PR** = EP / GP
+- prices come from `assets/epgp-prices.json` with per-item `officer_note` overrides from TMB
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Design rationale and operations runbook live in:
 
-## Build
+- `CONTEXT.md` — domain glossary
+- `docs/adr/0003-windowed-epgp-with-live-charging.md` — the decision record
+- `docs/operations.md` — one-time setup, per-night runbook, failure table
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+## Routes
 
-## Running unit tests
+| Route | What it is |
+|---|---|
+| `/home` | EPGP standings + recent loot sidebar |
+| `/epgp` | standings and GP costs, tabbed |
+| `/roster` | raiders by class with `EP / GP = PR` |
+| `/raider/:name` | standing, attendance, loot history with GP per receipt |
+| `/zone`, `/item/:id` | browse current-tier loot and receipts |
+| `/statistics` | attendance and distribution stats |
+| `/admin` | officer tools: EPGP imports, loot export merge, TMB import notes |
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Development
 
-## Further help
+```sh
+npm start        # dev server at http://localhost:4200/
+npm run build    # production build to dist/
+npm run check    # runnable math self-checks (EPGP, loot merge)
+npm run deploy   # publish to gh-pages (predeploy refreshes published assets)
+```
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+Merges to `main` deploy automatically via `.github/workflows/deploy.yml` on the BFFS self-hosted
+runner. Always use `npm run deploy` locally, never `ng deploy` — the `predeploy` hook pulls the
+published TMB assets from gh-pages first so a deploy cannot overwrite the importer's snapshots.
+
+Assets under `src/assets/` that the importer owns (`tmb-data.json`, `tmb-item-notes.csv`) are
+refreshed by that hook; `epgp-prices.json` is versioned in the repo.

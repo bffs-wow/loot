@@ -56,17 +56,6 @@
                 }
               </ul>
             </div>
-            @if (allowedClasses$ | async; as allowedClasses) {
-              @if (allowedClasses.length) {
-                <span class="tags">
-                  @for (cls of allowedClasses; track cls) {
-                    <span class="tag">{{
-                      cls
-                    }}</span>
-                  }
-                </span>
-              }
-            }
           </div>
         </div>
       </section>

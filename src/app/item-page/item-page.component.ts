@@ -11,8 +11,6 @@ import { ItemService } from '../tmb/item.service';
 import { CsvItem } from '../tmb/models/item.interface';
 import { LootReceipt } from '../loot-list/models/loot-receipt.model';
 import { environment } from 'src/environments/environment';
-import { TmbService } from '../tmb/tmb.service';
-import { Class } from '../loot-list/models/class.model';
 import { NgClass, AsyncPipe, DatePipe } from '@angular/common';
 import { WowheadTooltipDirective } from '../shared-components/wowhead-tooltips/wowhead-tooltip.directive';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -42,7 +40,6 @@ export class ItemPageComponent implements OnInit, OnDestroy {
 
   recentRecipients$: Observable<LootReceipt[]>;
 
-  allowedClasses$: Observable<Class[]>;
 
   /** GP cost and slot, from the slot table with officer-note overrides. */
   priceInfo$: Observable<ItemPriceInfo | null>;
@@ -55,7 +52,6 @@ export class ItemPageComponent implements OnInit, OnDestroy {
     private router: Router,
     private state: StateService,
     private itemService: ItemService,
-    private tmbService: TmbService,
     private http: HttpClient
   ) { }
 
@@ -112,11 +108,6 @@ export class ItemPageComponent implements OnInit, OnDestroy {
           : of(null)
       )
     );
-
-    this.allowedClasses$ = this.item$.pipe(
-      map(i => this.tmbService.getItemRestrictions(i.id)),
-      map(r => r.allowedClasses)
-    )
   }
   private priceContext$: Observable<{
     inventoryTypes: Map<number, number>;

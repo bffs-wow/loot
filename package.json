@@ -9,9 +9,9 @@
     "test": "ng test",
     "lint": "ng lint",
     "e2e": "ng e2e",
-    "make-item-restrictions": "node ./src/app/tmb/make_item_restrictions.js",
     "deploy": "ng deploy --base-href=/loot/",
-    "deploy-tmb-test": "ng deploy --base-href=/tmb-test/ --repo=https://github.com/bffs-wow/tmb-test.git"
+    "deploy-tmb-test": "ng deploy --base-href=/tmb-test/ --repo=https://github.com/bffs-wow/tmb-test.git",
+    "check": "node scripts/epgp-selfcheck.ts && node scripts/loot-merge-selfcheck.ts"
   },
   "private": true,
   "dependencies": {

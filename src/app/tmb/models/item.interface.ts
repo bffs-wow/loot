@@ -51,18 +51,3 @@ export enum InventoryType {
   Relic = 28,
 }
 
-/**
- * These are the inventory slots which are restricted by a listing rule (i.e. 1 weapon per 3 slots on wishlist)
- */
-export const weaponSlots: InventoryType[] = [
-  InventoryType.Weapon,
-  InventoryType.Shield,
-  InventoryType.Ranged,
-  InventoryType.TwoHandWeapon,
-  InventoryType.MainHandWeapon,
-  InventoryType.OffHandWeapon,
-  InventoryType.Holdable,
-  InventoryType.Thrown,
-  InventoryType.RangedRight,
-  InventoryType.Relic,
-];
