@@ -4,7 +4,7 @@ import { Observable, of } from 'rxjs';
 import { Zone } from '../zone/zone.interface';
 import Papa from 'papaparse';
 import { HttpClient } from '@angular/common/http';
-import { catchError, map, shareReplay, tap } from 'rxjs/operators';
+import { map, shareReplay, tap } from 'rxjs/operators';
 import { ReceivedItem, WishlistItem } from './models/tmb.interface';
 
 @Injectable({ providedIn: 'root' })
@@ -12,18 +12,14 @@ export class ItemService {
   /**
    * Item catalog.
    *
-   * WoW Forever's raid loot is unknown until it drops, so the hand-curated
-   * `tmb-items.csv` can never be complete. The TMB item-notes export is the
-   * guild's live item list and is republished on every import, so it is the
-   * primary source; `tmb-items.csv` is only a fallback for local dev before
-   * the importer has published notes.
+   * WoW Forever's raid loot is unknown until it drops, so a hand-curated
+   * catalog can never be complete. The TMB item-notes export is the guild's
+   * live item list and is republished on every import, so it is the only
+   * source.
    */
   allItems$: Observable<CsvItem[]> = this.http
     .get('assets/tmb-item-notes.csv', { responseType: 'text' })
     .pipe(
-      catchError(() =>
-        this.http.get('assets/tmb-items.csv', { responseType: 'text' })
-      ),
       map((csvData) =>
         Papa.parse(csvData, { header: true, skipEmptyLines: 'greedy' })
       ),
@@ -53,21 +49,6 @@ export class ItemService {
     );
 
   constructor(private http: HttpClient) { }
-
-  getByName(name: string) {
-    return this.allItems$.pipe(
-      map((items) => {
-        const item = items.find(
-          (i) => i.name.toLowerCase() === name.trim().toLowerCase()
-        );
-        if (item) {
-          return item;
-        }
-        console.warn(`Item not found! (${name})`);
-        return null;
-      })
-    );
-  }
 
   getById(id: number) {
     return this.allItems$.pipe(
