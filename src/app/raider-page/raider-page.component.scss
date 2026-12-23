@@ -17,3 +17,13 @@
 .receipt-price {
   font-weight: 400;
 }
+
+/* Receipts that have aged out of the 35-day window: still visible, clearly
+   no longer part of the active GP calculation. */
+.receipt-expired {
+  opacity: 0.55;
+}
+
+.receipt-expired a {
+  color: inherit;
+}

@@ -170,10 +170,10 @@ export interface Receipt {
   item_id: number;
   inventory_type?: number;
   /** Flat form, used by fixtures; TMB actually nests these under `pivot`. */
-  received_at?: string;
+  received_at?: string | Date;
   pivot?: {
     /** TMB stores the award date here (e.g. "2026-12-10 00:00:00"). */
-    received_at?: string;
+    received_at?: string | Date;
     /** `is_offspec = 1` means an off-spec award. */
     is_offspec?: number;
   };
@@ -277,9 +277,13 @@ export function priceFor(
   return prices.slotPrices[inventoryType];
 }
 
-function parseReceivedAt(value: string | undefined): number | undefined {
+function parseReceivedAt(value: string | Date | undefined): number | undefined {
   if (!value) return undefined;
-  const ms = Date.parse(value.replace(' ', 'T'));
+  if (value instanceof Date) {
+    const ms = value.getTime();
+    return Number.isFinite(ms) ? ms : undefined;
+  }
+  const ms = Date.parse(String(value).replace(' ', 'T'));
   return Number.isFinite(ms) ? ms : undefined;
 }
 

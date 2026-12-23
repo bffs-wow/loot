@@ -4,7 +4,7 @@ import { tap, switchMap } from 'rxjs/operators';
 import { timer, NEVER } from 'rxjs';
 import { StateService } from '../state/state.service';
 import { CacheService } from '../cache/cache.service';
-import Swal from 'sweetalert2';
+import { toast } from '../shared/toast';
 import { TmbService } from '../tmb/tmb.service';
 
 @Injectable({ providedIn: 'root' })
@@ -34,9 +34,7 @@ export class LootListFacadeService {
   }
 
   reloadData() {
-    Swal.fire({
-      position: 'top-end',
-      toast: true,
+    toast({
       icon: 'info',
       title: 'Reloading...',
       showConfirmButton: false,
