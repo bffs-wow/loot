@@ -1,55 +1,52 @@
 import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DecimalPipe } from '@angular/common';
 
-export interface TableColumn {
+export interface TableColumn<T = any> {
   key: string;
   label: string;
   align?: 'right';
-  /** Value used for sorting and (when searchable) filtering. */
-  value: (row: any) => string | number;
+  /** Value used for sorting; a string value also makes the column searchable. */
+  value: (row: T) => string | number;
   /** Text shown; defaults to value(). */
-  display?: (row: any) => string;
+  display?: (row: T) => string;
   /** Render the cell as a router link. */
-  link?: (row: any) => any[];
+  link?: (row: T) => any[];
   /** Render the text as a Bulma tag with this class. */
-  tagClass?: (row: any) => string;
+  tagClass?: (row: T) => string;
   /** Hide on narrow screens. */
   hideMobile?: boolean;
   /** Row-number column (1..n in current sort). Not sortable, not searched. */
   index?: boolean;
-  /** Set false to disable header sorting (default true). */
-  sortable?: boolean;
 }
 
-export interface TableChip {
+export interface TableChip<T = any> {
   label: string;
-  test: (row: any) => boolean;
+  test: (row: T) => boolean;
 }
 
 export type SortDir = 'asc' | 'desc';
 
 /**
- * Table with click-to-sort columns, a quick search across every column, and
- * optional chip filters (e.g. class). Shared by the home standings, the full
- * EPGP standings and the statistics tables.
+ * Table with click-to-sort columns, a quick search across every text column,
+ * and optional chip filters (e.g. class). Shared by the home standings, the
+ * full EPGP standings and the statistics tables.
  */
 @Component({
   selector: 'app-sortable-table',
   templateUrl: './sortable-table.component.html',
   styleUrls: ['./sortable-table.component.scss'],
   changeDetection: ChangeDetectionStrategy.Default,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink],
 })
-export class SortableTableComponent implements OnInit {
-  @Input() columns: TableColumn[] = [];
-  @Input() rows: any[] = [];
-  @Input() rowKey: (row: any) => string = (row) => JSON.stringify(row);
+export class SortableTableComponent<T = any> implements OnInit {
+  @Input() columns: TableColumn<T>[] = [];
+  @Input() rows: T[] = [];
+  @Input() rowKey: (row: T) => string = (row) => JSON.stringify(row);
   @Input() defaultSortKey = '';
   @Input() defaultSortDir: SortDir = 'desc';
   @Input() searchable = true;
   @Input() searchPlaceholder = 'Filter raiders, classes…';
-  @Input() chips: TableChip[] = [];
+  @Input() chips: TableChip<T>[] = [];
   @Input() emptyText = 'No matching rows.';
 
   query = '';
@@ -62,7 +59,7 @@ export class SortableTableComponent implements OnInit {
     this.sortDir = this.defaultSortDir;
   }
 
-  get filteredRows(): any[] {
+  get filteredRows(): T[] {
     const q = this.query.trim().toLowerCase();
     return this.rows.filter((row) => {
       if (this.activeChip) {
@@ -70,13 +67,17 @@ export class SortableTableComponent implements OnInit {
         if (chip && !chip.test(row)) return false;
       }
       if (!q) return true;
-      return this.columns
-        .filter((col) => this.isSearchable(col))
-        .some((col) => this.searchText(col, row).toLowerCase().includes(q));
+      // Text columns only: numeric columns (EP, GP, PR, counts) are excluded.
+      return this.columns.some(
+        (col) =>
+          !col.index &&
+          typeof col.value(row) === 'string' &&
+          this.cellText(col, row).toLowerCase().includes(q)
+      );
     });
   }
 
-  get sortedRows(): any[] {
+  get sortedRows(): T[] {
     const col = this.columns.find((c) => c.key === this.sortKey);
     if (!col) return this.filteredRows;
 
@@ -96,11 +97,11 @@ export class SortableTableComponent implements OnInit {
     });
   }
 
-  isSortable(col: TableColumn): boolean {
-    return !col.index && col.sortable !== false;
+  isSortable(col: TableColumn<T>): boolean {
+    return !col.index;
   }
 
-  sortBy(col: TableColumn): void {
+  sortBy(col: TableColumn<T>): void {
     if (!this.isSortable(col)) return;
     if (this.sortKey === col.key) {
       this.sortDir = this.sortDir === 'desc' ? 'asc' : 'desc';
@@ -112,12 +113,12 @@ export class SortableTableComponent implements OnInit {
     }
   }
 
-  ariaSort(col: TableColumn): 'ascending' | 'descending' | 'none' {
+  ariaSort(col: TableColumn<T>): 'ascending' | 'descending' | 'none' {
     if (this.sortKey !== col.key) return 'none';
     return this.sortDir === 'asc' ? 'ascending' : 'descending';
   }
 
-  sortIndicator(col: TableColumn): string {
+  sortIndicator(col: TableColumn<T>): string {
     if (this.sortKey !== col.key) return '';
     return this.sortDir === 'asc' ? '▲' : '▼';
   }
@@ -126,16 +127,7 @@ export class SortableTableComponent implements OnInit {
     this.activeChip = this.activeChip === label ? '' : label;
   }
 
-  private isSearchable(col: TableColumn): boolean {
-    return !col.index;
-  }
-
-  /** Search the visible text (e.g. "85%"), not the raw sort value (0.85). */
-  private searchText(col: TableColumn, row: any): string {
-    return this.cellText(col, row);
-  }
-
-  cellText(col: TableColumn, row: any): string {
+  cellText(col: TableColumn<T>, row: T): string {
     const value = col.display ? col.display(row) : col.value(row);
     return String(value ?? '');
   }

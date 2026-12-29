@@ -34,8 +34,8 @@ export interface ItemRow {
   name: string;
   times: number;
   raiders: number;
-  /** Catalog price for the item (what a main-spec award costs). */
-  gpEach: number;
+  /** Catalog price for the item; null when the slot has no known price. */
+  gpEach: number | null;
   gpTotal: number;
 }
 
@@ -122,7 +122,8 @@ export function buildStatistics(
         raider: raider.name,
         className: raider.class,
         itemId: receipt.item_id,
-        itemName: notes.get(receipt.item_id)?.name || `Item ${receipt.item_id}`,
+        itemName:
+          receipt.name || notes.get(receipt.item_id)?.name || `Item ${receipt.item_id}`,
         inventoryType: receipt.inventory_type,
         slot: slotName(receipt.inventory_type),
         gp: price ? price.gp : 0,
@@ -179,9 +180,10 @@ function itemsOf(
     .map((rows) => {
       const first = rows[0];
       // Nominal price from the item's slot/officer note, never a receipt
-      // charge: an off-spec receipt costs 0 GP and would show "GP each: 0".
-      const gpEach =
-        priceFor(first.inventoryType, notes.get(first.itemId), prices) ?? 0;
+      // charge: an off-spec receipt is free and would show "GP each: 0".
+      // null when the slot is unpriced, so the table can say so instead of
+      // calling it free.
+      const gpEach = priceFor(first.inventoryType, notes.get(first.itemId), prices) ?? null;
       return {
         key: String(first.itemId),
         itemId: first.itemId,

@@ -41,7 +41,7 @@ export class ItemPageComponent implements OnInit, OnDestroy {
   recentRecipients$: Observable<LootReceipt[]>;
 
 
-  /** Item price and slot, from the slot table with officer-note overrides. */
+  /** GP cost and slot, from the slot table with officer-note overrides. */
   priceInfo$: Observable<ItemPriceInfo | null>;
 
   faExternalLinkAlt = faExternalLinkAlt;

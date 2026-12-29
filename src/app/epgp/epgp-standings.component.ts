@@ -24,8 +24,8 @@ export class EpgpStandingsComponent implements OnInit {
   @Input() compact = false;
 
   rows: RaiderStanding[] = [];
-  columns: TableColumn[] = [];
-  chips: TableChip[] = [];
+  columns: TableColumn<RaiderStanding>[] = [];
+  chips: TableChip<RaiderStanding>[] = [];
   imported = '';
   loaded = false;
   error = '';
@@ -50,7 +50,7 @@ export class EpgpStandingsComponent implements OnInit {
     });
   }
 
-  private buildChips(rows: RaiderStanding[]): TableChip[] {
+  private buildChips(rows: RaiderStanding[]): TableChip<RaiderStanding>[] {
     const present = new Set(rows.map((r) => r.className));
     const classes = [
       ...FOREVER_CLASS_ORDER.filter((c) => present.has(c)),
@@ -63,11 +63,11 @@ export class EpgpStandingsComponent implements OnInit {
   }
 
   // Shared column builders so compact and full lists cannot drift.
-  private indexColumn(): TableColumn {
-    return { key: 'rank', label: '#', index: true, value: () => 0 };
+  private indexColumn(): TableColumn<RaiderStanding> {
+    return { key: 'row', label: '#', index: true, value: () => 0 };
   }
 
-  private raiderColumn(): TableColumn {
+  private raiderColumn(): TableColumn<RaiderStanding> {
     return {
       key: 'name',
       label: 'Raider',
@@ -76,7 +76,7 @@ export class EpgpStandingsComponent implements OnInit {
     };
   }
 
-  private classColumn(): TableColumn {
+  private classColumn(): TableColumn<RaiderStanding> {
     return {
       key: 'class',
       label: 'Class',
@@ -85,7 +85,7 @@ export class EpgpStandingsComponent implements OnInit {
     };
   }
 
-  private prColumn(): TableColumn {
+  private prColumn(): TableColumn<RaiderStanding> {
     return {
       key: 'pr',
       label: 'PR',
@@ -96,15 +96,15 @@ export class EpgpStandingsComponent implements OnInit {
     };
   }
 
-  private epColumn(): TableColumn {
+  private epColumn(): TableColumn<RaiderStanding> {
     return { key: 'ep', label: 'EP', align: 'right', value: (r: RaiderStanding) => r.ep };
   }
 
-  private gpColumn(): TableColumn {
+  private gpColumn(): TableColumn<RaiderStanding> {
     return { key: 'gp', label: 'GP', align: 'right', value: (r: RaiderStanding) => r.gp };
   }
 
-  private compactColumns(): TableColumn[] {
+  private compactColumns(): TableColumn<RaiderStanding>[] {
     return [
       this.indexColumn(),
       this.raiderColumn(),
@@ -115,7 +115,7 @@ export class EpgpStandingsComponent implements OnInit {
     ];
   }
 
-  private fullColumns(): TableColumn[] {
+  private fullColumns(): TableColumn<RaiderStanding>[] {
     return [
       this.indexColumn(),
       this.raiderColumn(),
@@ -170,14 +170,14 @@ export class EpgpStandingsComponent implements OnInit {
         key: 'raidNights',
         label: 'Raid nights',
         align: 'right',
-        value: (r: RaiderStanding) => r.raidCount,
+        value: (r: RaiderStanding) => r.raidNights,
         hideMobile: true,
       },
       {
         key: 'standby',
         label: 'Standby',
         align: 'right',
-        value: (r: RaiderStanding) => r.benchedCount,
+        value: (r: RaiderStanding) => r.standbyNights,
         hideMobile: true,
       },
     ];

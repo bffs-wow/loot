@@ -1,7 +1,15 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EpgpDataService } from '../epgp/epgp-data.service';
-import { buildStatistics, StatisticsData } from '../epgp/statistics';
+import {
+  buildStatistics,
+  AttendanceRow,
+  ClassRow,
+  ItemRow,
+  RaidNightRow,
+  SlotRow,
+  StatisticsData,
+} from '../epgp/statistics';
 import {
   SortableTableComponent,
   TableColumn,
@@ -24,14 +32,14 @@ export class StatisticsPageComponent implements OnInit {
   imported = '';
   data: StatisticsData | null = null;
 
-  readonly nightColumns: TableColumn[] = [
+  readonly nightColumns: TableColumn<RaidNightRow>[] = [
     { key: 'day', label: 'Raid night', value: (r) => r.day },
     { key: 'receipts', label: 'Receipts', align: 'right', value: (r) => r.receipts },
     { key: 'raiders', label: 'Raiders with loot', align: 'right', value: (r) => r.raiders },
     { key: 'gp', label: 'GP charged', align: 'right', value: (r) => r.gp },
   ];
 
-  readonly itemColumns: TableColumn[] = [
+  readonly itemColumns: TableColumn<ItemRow>[] = [
     {
       key: 'name',
       label: 'Item',
@@ -44,13 +52,14 @@ export class StatisticsPageComponent implements OnInit {
       key: 'gpEach',
       label: 'GP each',
       align: 'right',
-      value: (r) => r.gpEach,
-      display: (r) => (r.gpEach === 0 ? 'free' : String(r.gpEach)),
+      value: (r) => r.gpEach ?? -1,
+      display: (r) =>
+        r.gpEach === null ? 'unpriced' : r.gpEach === 0 ? 'free' : String(r.gpEach),
     },
     { key: 'gpTotal', label: 'Total GP', align: 'right', value: (r) => r.gpTotal },
   ];
 
-  readonly classColumns: TableColumn[] = [
+  readonly classColumns: TableColumn<ClassRow>[] = [
     { key: 'className', label: 'Class', value: (r) => r.className },
     { key: 'raiders', label: 'Raiders', align: 'right', value: (r) => r.raiders },
     { key: 'receipts', label: 'Receipts', align: 'right', value: (r) => r.receipts },
@@ -64,7 +73,7 @@ export class StatisticsPageComponent implements OnInit {
     },
   ];
 
-  readonly slotColumns: TableColumn[] = [
+  readonly slotColumns: TableColumn<SlotRow>[] = [
     { key: 'slot', label: 'Slot', value: (r) => r.slot },
     { key: 'receipts', label: 'Receipts', align: 'right', value: (r) => r.receipts },
     {
@@ -77,7 +86,7 @@ export class StatisticsPageComponent implements OnInit {
     { key: 'gp', label: 'GP charged', align: 'right', value: (r) => r.gp },
   ];
 
-  readonly attendanceColumns: TableColumn[] = [
+  readonly attendanceColumns: TableColumn<AttendanceRow>[] = [
     {
       key: 'bucket',
       label: 'Attendance',

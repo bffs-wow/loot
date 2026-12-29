@@ -168,6 +168,8 @@ export interface ItemNote {
 
 export interface Receipt {
   item_id: number;
+  /** Item name carried by the TMB receipt. */
+  name?: string;
   inventory_type?: number;
   /** Flat form, used by fixtures; TMB actually nests these under `pivot`. */
   received_at?: string | Date;
@@ -200,8 +202,10 @@ export interface RaiderStanding {
   spec: string;
   /** attendance_percentage as reported by TMB (0..1). */
   attendance: number;
-  raidCount: number;
-  benchedCount: number;
+  /** Raid nights attended. */
+  raidNights: number;
+  /** Raid nights on standby. */
+  standbyNights: number;
   /** All-time receipts, regardless of the 35-day window. */
   receivedAllTime: number;
   /** All-time off-spec receipts. */
@@ -355,8 +359,8 @@ export function computeRaider(
     className: raider.class,
     spec: raider.spec || '',
     attendance: raider.attendance_percentage || 0,
-    raidCount: raider.raid_count || 0,
-    benchedCount: raider.benched_count || 0,
+    raidNights: raider.raid_count || 0,
+    standbyNights: raider.benched_count || 0,
     receivedAllTime: allReceipts.length,
     offspecCount: allReceipts.filter((r) => r.pivot?.is_offspec === 1).length,
     credits,
@@ -521,16 +525,11 @@ export interface ReceiptPrice {
 }
 
 /**
- * GP charged for one receipt: off-spec is always free, then an officer note
- * override, then the slot price. Returns null when the slot is unknown and no
- * override exists, so the UI can omit the price instead of showing 0.
- */
-/**
  * Calendar day (YYYY-MM-DD) of a receipt as TMB recorded it. Reads the date
  * straight from the raw string when present so a browser in a negative UTC
  * offset cannot shift a late-evening award into the previous day.
  */
-export function receiptDay(receipt: any): string | undefined {
+export function receiptDay(receipt: Receipt): string | undefined {
   const raw = receipt?.pivot?.received_at ?? receipt?.received_at;
   if (typeof raw === 'string') {
     const match = /^(\d{4}-\d{2}-\d{2})/.exec(raw.trim());
@@ -543,6 +542,11 @@ export function receiptDay(receipt: any): string | undefined {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/**
+ * GP charged for one receipt: off-spec is always free, then an officer note
+ * override, then the slot price. Returns null when the slot is unknown and no
+ * override exists, so the UI can omit the price instead of showing 0.
+ */
 export function receiptPrice(
   receipt: {
     item_id: number;
