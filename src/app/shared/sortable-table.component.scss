@@ -1,0 +1,26 @@
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sort-btn:hover {
+  color: #3b82f6;
+}
+
+.sort-indicator {
+  font-size: 0.7em;
+  opacity: 0.7;
+}
+
+.table-controls .input {
+  min-width: 16rem;
+}

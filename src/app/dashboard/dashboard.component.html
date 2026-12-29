@@ -5,10 +5,10 @@
         <article class="box">
           <p class="title">EPGP standings</p>
           <p class="is-size-7 mb-4">
-            Priority is EP / GP over the last 35 days. Full page:
-            <a [routerLink]="['/epgp']">EPGP</a>.
+            Priority is EP / GP over the last 35 days.
+            <a [routerLink]="['/epgp']">Full standings &rarr;</a>
           </p>
-          <app-epgp-standings></app-epgp-standings>
+          <app-epgp-standings [compact]="true"></app-epgp-standings>
         </article>
       </div>
       <div class="column is-4">

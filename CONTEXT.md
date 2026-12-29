@@ -110,6 +110,14 @@ _Avoid_: Dump, export file
 An importer run that writes a fresh snapshot (and item notes) onto the site's gh-pages assets.
 _Avoid_: Sync, refresh, deploy
 
+**Standings view**:
+The per-raider table of current EP, GP and PR: compact on the home page, complete on `/epgp` (the "everything" view), both sortable and filterable.
+_Avoid_: leaderboard, rankings
+
+**Statistics**:
+Aggregate reporting over recorded loot (totals, per raid night, popular items, per class, slot mix, attendance spread) — never a per-raider standings table.
+_Avoid_: stats table, rankings
+
 **Standings Payload**:
 The JSON produced by the site page and pasted into `/clm importgeneric` to set EP and GP absolutely for all raiders.
 _Avoid_: DKP string, lua export

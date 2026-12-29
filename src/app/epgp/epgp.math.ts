@@ -187,14 +187,25 @@ export function receiptReceivedAt(receipt: Receipt): number | undefined {
 export interface RaiderInput {
   name: string;
   class: string;
+  spec?: string;
   attendance_percentage: number;
   raid_count: number;
+  benched_count?: number;
   received?: Receipt[];
 }
 
 export interface RaiderStanding {
   name: string;
   className: string;
+  spec: string;
+  /** attendance_percentage as reported by TMB (0..1). */
+  attendance: number;
+  raidCount: number;
+  benchedCount: number;
+  /** All-time receipts, regardless of the 35-day window. */
+  receivedAllTime: number;
+  /** All-time off-spec receipts. */
+  offspecCount: number;
   credits: number;
   ep: number;
   gp: number;
@@ -337,9 +348,17 @@ export function computeRaider(
   const gp = GP_FLOOR + Math.round(spent);
   const pr = gp > 0 ? Math.round((ep / gp) * 100) / 100 : 0;
 
+  const allReceipts = raider.received || [];
+
   return {
     name: raider.name,
     className: raider.class,
+    spec: raider.spec || '',
+    attendance: raider.attendance_percentage || 0,
+    raidCount: raider.raid_count || 0,
+    benchedCount: raider.benched_count || 0,
+    receivedAllTime: allReceipts.length,
+    offspecCount: allReceipts.filter((r) => r.pivot?.is_offspec === 1).length,
     credits,
     ep,
     gp,
