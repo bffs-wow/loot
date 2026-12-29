@@ -5,7 +5,7 @@
     <p>Loading TMB snapshot…</p>
   } @else if (error) {
     <div class="notification is-danger">{{ error }}</div>
-  } @else {
+  } @else if (data) {
     <p class="is-size-7 has-text-grey mb-4">
       Aggregate view of everything loot-related the guild has recorded. Per-raider
       numbers are on <a routerLink="/epgp">EPGP</a> and
@@ -17,47 +17,47 @@
     <div class="columns is-multiline is-mobile stat-cards">
       <div class="column is-3-desktop is-6-mobile">
         <div class="box has-text-centered">
-          <p class="stat-value">{{ totals.raiders }}</p>
+          <p class="stat-value">{{ data.totals.raiders }}</p>
           <p class="stat-label">Raiders</p>
         </div>
       </div>
       <div class="column is-3-desktop is-6-mobile">
         <div class="box has-text-centered">
-          <p class="stat-value">{{ totals.raidNights }}</p>
+          <p class="stat-value">{{ data.totals.raidNights }}</p>
           <p class="stat-label">Raid nights with loot</p>
         </div>
       </div>
       <div class="column is-3-desktop is-6-mobile">
         <div class="box has-text-centered">
-          <p class="stat-value">{{ totals.receiptsAll }}</p>
+          <p class="stat-value">{{ data.totals.receiptsAll }}</p>
           <p class="stat-label">
-            Receipts all-time ({{ totals.receiptsWindow }} in last 35d)
+            Receipts all-time ({{ data.totals.receiptsWindow }} in last 35d)
           </p>
         </div>
       </div>
       <div class="column is-3-desktop is-6-mobile">
         <div class="box has-text-centered">
-          <p class="stat-value">{{ totals.uniqueItems }}</p>
+          <p class="stat-value">{{ data.totals.uniqueItems }}</p>
           <p class="stat-label">Unique items awarded</p>
         </div>
       </div>
       <div class="column is-3-desktop is-6-mobile">
         <div class="box has-text-centered">
-          <p class="stat-value">{{ totals.gpAll }}</p>
+          <p class="stat-value">{{ data.totals.gpAll }}</p>
           <p class="stat-label">
-            GP charged all-time ({{ totals.gpWindow }} in last 35d)
+            GP charged all-time ({{ data.totals.gpWindow }} in last 35d)
           </p>
         </div>
       </div>
       <div class="column is-3-desktop is-6-mobile">
         <div class="box has-text-centered">
-          <p class="stat-value">{{ totals.avgGpPerRaider }}</p>
+          <p class="stat-value">{{ data.totals.avgGpPerRaider }}</p>
           <p class="stat-label">Average GP charged per raider</p>
         </div>
       </div>
       <div class="column is-3-desktop is-6-mobile">
         <div class="box has-text-centered">
-          <p class="stat-value">{{ totals.offspecShare }}%</p>
+          <p class="stat-value">{{ data.totals.offspecShare }}%</p>
           <p class="stat-label">Off-spec share of receipts</p>
         </div>
       </div>
@@ -66,7 +66,7 @@
     <h2 class="title is-5 mt-5">Per raid night</h2>
     <app-sortable-table
       [columns]="nightColumns"
-      [rows]="nightRows"
+      [rows]="data.nights"
       [rowKey]="rowKey"
       [searchable]="false"
       defaultSortKey="day"
@@ -77,7 +77,7 @@
     <p class="is-size-7 has-text-grey mb-2">Top 15 by times received, all-time.</p>
     <app-sortable-table
       [columns]="itemColumns"
-      [rows]="itemRows"
+      [rows]="data.items"
       [rowKey]="rowKey"
       [searchable]="false"
       defaultSortKey="times"
@@ -89,7 +89,7 @@
         <h2 class="title is-5">By class</h2>
         <app-sortable-table
           [columns]="classColumns"
-          [rows]="classRows"
+          [rows]="data.classes"
           [rowKey]="rowKey"
           [searchable]="false"
           defaultSortKey="receipts"
@@ -100,7 +100,7 @@
         <h2 class="title is-5">Slot mix</h2>
         <app-sortable-table
           [columns]="slotColumns"
-          [rows]="slotRows"
+          [rows]="data.slots"
           [rowKey]="rowKey"
           [searchable]="false"
           defaultSortKey="receipts"
@@ -112,10 +112,10 @@
     <h2 class="title is-5 mt-5">Attendance spread</h2>
     <app-sortable-table
       [columns]="attendanceColumns"
-      [rows]="attendanceRows"
+      [rows]="data.attendance"
       [rowKey]="rowKey"
       [searchable]="false"
-      defaultSortKey="raiders"
+      defaultSortKey="bucket"
       defaultSortDir="desc"
     ></app-sortable-table>
   }

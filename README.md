@@ -36,7 +36,7 @@ Design rationale and operations runbook live in:
 | Route | What it is |
 |---|---|
 | `/home` | compact EPGP standings (sortable/filterable) + recent loot sidebar |
-| `/epgp` | full standings (sortable/filterable) and GP costs, tabbed |
+| `/epgp` | full standings (sortable/filterable) and item prices, tabbed |
 | `/roster` | raiders by class with `EP / GP = PR` |
 | `/raider/:name` | standing, attendance, loot history with GP per receipt |
 | `/zone`, `/item/:id` | browse current-tier loot and receipts |

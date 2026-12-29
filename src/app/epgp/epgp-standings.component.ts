@@ -1,20 +1,12 @@
 import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
 import { EpgpDataService } from './epgp-data.service';
 import { RaiderStanding } from './epgp.math';
-import { SortableTableComponent, TableChip, TableColumn } from '../shared/sortable-table.component';
-
-/** Current classes in display order, used for the filter chips. */
-const CLASS_ORDER = [
-  'Warrior',
-  'Paladin',
-  'Hunter',
-  'Rogue',
-  'Priest',
-  'Shaman',
-  'Mage',
-  'Warlock',
-  'Druid',
-];
+import {
+  SortableTableComponent,
+  TableChip,
+  TableColumn,
+} from '../shared/sortable-table.component';
+import { FOREVER_CLASS_ORDER } from '../loot-list/models/class.model';
 
 /**
  * EPGP standings table.
@@ -38,6 +30,8 @@ export class EpgpStandingsComponent implements OnInit {
   loaded = false;
   error = '';
 
+  rowKey = (row: RaiderStanding) => row.name;
+
   constructor(private epgpData: EpgpDataService) {}
 
   ngOnInit(): void {
@@ -56,13 +50,11 @@ export class EpgpStandingsComponent implements OnInit {
     });
   }
 
-  rowKey = (row: RaiderStanding) => row.name;
-
   private buildChips(rows: RaiderStanding[]): TableChip[] {
     const present = new Set(rows.map((r) => r.className));
     const classes = [
-      ...CLASS_ORDER.filter((c) => present.has(c)),
-      ...[...present].filter((c) => !CLASS_ORDER.includes(c)).sort(),
+      ...FOREVER_CLASS_ORDER.filter((c) => present.has(c)),
+      ...[...present].filter((c) => !FOREVER_CLASS_ORDER.includes(c as any)).sort(),
     ];
     return classes.map((cls) => ({
       label: cls,
@@ -70,77 +62,101 @@ export class EpgpStandingsComponent implements OnInit {
     }));
   }
 
-  private rankColumn(): TableColumn {
-    return { key: 'rank', label: '#', value: () => 0 };
+  // Shared column builders so compact and full lists cannot drift.
+  private indexColumn(): TableColumn {
+    return { key: 'rank', label: '#', index: true, value: () => 0 };
+  }
+
+  private raiderColumn(): TableColumn {
+    return {
+      key: 'name',
+      label: 'Raider',
+      value: (r: RaiderStanding) => r.name,
+      link: (r: RaiderStanding) => ['/raider', r.name],
+    };
+  }
+
+  private classColumn(): TableColumn {
+    return {
+      key: 'class',
+      label: 'Class',
+      value: (r: RaiderStanding) => r.className,
+      hideMobile: true,
+    };
+  }
+
+  private prColumn(): TableColumn {
+    return {
+      key: 'pr',
+      label: 'PR',
+      align: 'right',
+      value: (r: RaiderStanding) => r.pr,
+      display: (r: RaiderStanding) => r.pr.toFixed(2),
+      tagClass: (r: RaiderStanding) => this.prClass(r.pr),
+    };
+  }
+
+  private epColumn(): TableColumn {
+    return { key: 'ep', label: 'EP', align: 'right', value: (r: RaiderStanding) => r.ep };
+  }
+
+  private gpColumn(): TableColumn {
+    return { key: 'gp', label: 'GP', align: 'right', value: (r: RaiderStanding) => r.gp };
   }
 
   private compactColumns(): TableColumn[] {
     return [
-      this.rankColumn(),
-      {
-        key: 'name',
-        label: 'Raider',
-        value: (r: RaiderStanding) => r.name,
-        link: (r: RaiderStanding) => ['/raider', r.name],
-      },
-      { key: 'class', label: 'Class', value: (r: RaiderStanding) => r.className },
-      {
-        key: 'pr',
-        label: 'PR',
-        align: 'right',
-        value: (r: RaiderStanding) => r.pr,
-        display: (r: RaiderStanding) => r.pr.toFixed(2),
-        tagClass: (r: RaiderStanding) => this.prClass(r.pr),
-      },
-      { key: 'ep', label: 'EP', align: 'right', value: (r: RaiderStanding) => r.ep },
-      { key: 'gp', label: 'GP', align: 'right', value: (r: RaiderStanding) => r.gp },
+      this.indexColumn(),
+      this.raiderColumn(),
+      this.classColumn(),
+      this.prColumn(),
+      this.epColumn(),
+      this.gpColumn(),
     ];
   }
 
   private fullColumns(): TableColumn[] {
     return [
-      this.rankColumn(),
+      this.indexColumn(),
+      this.raiderColumn(),
+      { ...this.classColumn(), hideMobile: false },
       {
-        key: 'name',
-        label: 'Raider',
-        value: (r: RaiderStanding) => r.name,
-        link: (r: RaiderStanding) => ['/raider', r.name],
+        key: 'spec',
+        label: 'Spec',
+        value: (r: RaiderStanding) => r.spec,
+        hideMobile: true,
       },
-      { key: 'class', label: 'Class', value: (r: RaiderStanding) => r.className },
-      { key: 'spec', label: 'Spec', value: (r: RaiderStanding) => r.spec },
-      { key: 'ep', label: 'EP', align: 'right', value: (r: RaiderStanding) => r.ep },
+      this.epColumn(),
       {
         key: 'credits',
         label: 'Credits',
         align: 'right',
         value: (r: RaiderStanding) => r.credits,
+        hideMobile: true,
       },
-      { key: 'gp', label: 'GP', align: 'right', value: (r: RaiderStanding) => r.gp },
-      {
-        key: 'pr',
-        label: 'PR',
-        align: 'right',
-        value: (r: RaiderStanding) => r.pr,
-        display: (r: RaiderStanding) => r.pr.toFixed(2),
-        tagClass: (r: RaiderStanding) => this.prClass(r.pr),
-      },
+      this.gpColumn(),
+      this.prColumn(),
       {
         key: 'lootWindow',
         label: 'Loot (35d)',
         align: 'right',
-        value: (r: RaiderStanding) => r.pricedItems + r.freeItems,
+        // Priced + free + unpriced: every receipt inside the window.
+        value: (r: RaiderStanding) =>
+          r.pricedItems + r.freeItems + r.unpriced.length,
       },
       {
         key: 'lootAll',
         label: 'Loot (all)',
         align: 'right',
         value: (r: RaiderStanding) => r.receivedAllTime,
+        hideMobile: true,
       },
       {
         key: 'offspec',
         label: 'Off-spec',
         align: 'right',
         value: (r: RaiderStanding) => r.offspecCount,
+        hideMobile: true,
       },
       {
         key: 'attendance',
@@ -148,18 +164,21 @@ export class EpgpStandingsComponent implements OnInit {
         align: 'right',
         value: (r: RaiderStanding) => r.attendance,
         display: (r: RaiderStanding) => `${Math.round(r.attendance * 100)}%`,
+        hideMobile: true,
       },
       {
-        key: 'raids',
-        label: 'Raids',
+        key: 'raidNights',
+        label: 'Raid nights',
         align: 'right',
         value: (r: RaiderStanding) => r.raidCount,
+        hideMobile: true,
       },
       {
-        key: 'benched',
-        label: 'Benched',
+        key: 'standby',
+        label: 'Standby',
         align: 'right',
         value: (r: RaiderStanding) => r.benchedCount,
+        hideMobile: true,
       },
     ];
   }

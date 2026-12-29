@@ -16,6 +16,10 @@ export interface TableColumn {
   tagClass?: (row: any) => string;
   /** Hide on narrow screens. */
   hideMobile?: boolean;
+  /** Row-number column (1..n in current sort). Not sortable, not searched. */
+  index?: boolean;
+  /** Set false to disable header sorting (default true). */
+  sortable?: boolean;
 }
 
 export interface TableChip {
@@ -68,7 +72,7 @@ export class SortableTableComponent implements OnInit {
       if (!q) return true;
       return this.columns
         .filter((col) => this.isSearchable(col))
-        .some((col) => String(col.value(row) ?? '').toLowerCase().includes(q));
+        .some((col) => this.searchText(col, row).toLowerCase().includes(q));
     });
   }
 
@@ -92,7 +96,12 @@ export class SortableTableComponent implements OnInit {
     });
   }
 
+  isSortable(col: TableColumn): boolean {
+    return !col.index && col.sortable !== false;
+  }
+
   sortBy(col: TableColumn): void {
+    if (!this.isSortable(col)) return;
     if (this.sortKey === col.key) {
       this.sortDir = this.sortDir === 'desc' ? 'asc' : 'desc';
     } else {
@@ -118,8 +127,12 @@ export class SortableTableComponent implements OnInit {
   }
 
   private isSearchable(col: TableColumn): boolean {
-    // Rank/position columns and pure link helpers are noise in a text search.
-    return col.key !== 'rank';
+    return !col.index;
+  }
+
+  /** Search the visible text (e.g. "85%"), not the raw sort value (0.85). */
+  private searchText(col: TableColumn, row: any): string {
+    return this.cellText(col, row);
   }
 
   cellText(col: TableColumn, row: any): string {

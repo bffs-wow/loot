@@ -6,7 +6,7 @@ import {
   faShieldAlt,
 } from '@fortawesome/free-solid-svg-icons';
 import { map } from 'rxjs/operators';
-import { Class } from '../loot-list/models/class.model';
+import { Class, FOREVER_CLASS_ORDER } from '../loot-list/models/class.model';
 import { StateService } from '../state/state.service';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -29,23 +29,6 @@ interface RosterRow {
   imports: [RouterLink, FaIconComponent, DecimalPipe],
 })
 export class RosterPageComponent implements OnInit {
-  /**
-   * Classes that exist on the current server, in the order the roster shows
-   * them. Death Knight and Monk are intentionally absent: they do not exist
-   * in the Forever ruleset, so their panels were empty noise.
-   */
-  private readonly classOrder: Class[] = [
-    Class.Warrior,
-    Class.Paladin,
-    Class.Hunter,
-    Class.Rogue,
-    Class.Priest,
-    Class.Shaman,
-    Class.Mage,
-    Class.Warlock,
-    Class.Druid,
-  ];
-
   /** class -> rows, only classes that have raiders, sorted by PR. */
   sections: { cls: Class; rows: RosterRow[] }[] = [];
   loaded = false;
@@ -73,7 +56,7 @@ export class RosterPageComponent implements OnInit {
           byClass.set(cls, [...(byClass.get(cls) || []), row]);
         }
 
-        this.sections = this.classOrder
+        this.sections = FOREVER_CLASS_ORDER
           .filter((cls) => byClass.has(cls))
           .map((cls) => ({
             cls,

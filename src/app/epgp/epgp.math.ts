@@ -525,6 +525,24 @@ export interface ReceiptPrice {
  * override, then the slot price. Returns null when the slot is unknown and no
  * override exists, so the UI can omit the price instead of showing 0.
  */
+/**
+ * Calendar day (YYYY-MM-DD) of a receipt as TMB recorded it. Reads the date
+ * straight from the raw string when present so a browser in a negative UTC
+ * offset cannot shift a late-evening award into the previous day.
+ */
+export function receiptDay(receipt: any): string | undefined {
+  const raw = receipt?.pivot?.received_at ?? receipt?.received_at;
+  if (typeof raw === 'string') {
+    const match = /^(\d{4}-\d{2}-\d{2})/.exec(raw.trim());
+    if (match) return match[1];
+  }
+  const at = receiptReceivedAt(receipt);
+  if (at === undefined) return undefined;
+  const d = new Date(at);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 export function receiptPrice(
   receipt: {
     item_id: number;

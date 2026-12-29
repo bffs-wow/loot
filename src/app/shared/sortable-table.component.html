@@ -42,10 +42,14 @@
             [class.is-hidden-mobile]="col.hideMobile"
             [attr.aria-sort]="ariaSort(col)"
           >
-            <button type="button" class="sort-btn" (click)="sortBy(col)">
+            @if (isSortable(col)) {
+              <button type="button" class="sort-btn" (click)="sortBy(col)">
+                {{ col.label }}
+                <span class="sort-indicator">{{ sortIndicator(col) }}</span>
+              </button>
+            } @else {
               {{ col.label }}
-              <span class="sort-indicator">{{ sortIndicator(col) }}</span>
-            </button>
+            }
           </th>
         }
       </tr>
@@ -58,7 +62,7 @@
               [class.has-text-right]="col.align === 'right'"
               [class.is-hidden-mobile]="col.hideMobile"
             >
-              @if (col.key === 'rank') {
+              @if (col.index) {
                 {{ i + 1 }}
               } @else if (col.value(row) === '' || col.value(row) === null) {
                 <span class="has-text-grey">—</span>
