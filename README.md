@@ -35,12 +35,12 @@ Design rationale and operations runbook live in:
 
 | Route | What it is |
 |---|---|
-| `/home` | EPGP standings + recent loot sidebar |
-| `/epgp` | standings and GP costs, tabbed |
+| `/home` | compact EPGP standings (sortable/filterable) + recent loot sidebar |
+| `/epgp` | full standings (sortable/filterable) and item prices, tabbed |
 | `/roster` | raiders by class with `EP / GP = PR` |
 | `/raider/:name` | standing, attendance, loot history with GP per receipt |
 | `/zone`, `/item/:id` | browse current-tier loot and receipts |
-| `/statistics` | attendance and distribution stats |
+| `/statistics` | aggregates: totals, per raid night, popular items, per class, slot mix, attendance spread |
 | `/admin` | officer tools: EPGP imports, loot export merge, TMB import notes |
 
 ## Development

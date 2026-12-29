@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { EpgpStandingsComponent } from './epgp-standings.component';
-import { GpCostTableComponent } from './gp-cost-table.component';
+import { ItemPricesComponent } from './item-prices.component';
 
 /**
- * Public EPGP page. Two tabs: standings (priority) and GP costs.
+ * Public EPGP page. Two tabs: standings (priority) and item prices.
  * Officer tooling (import payload, override CSV) lives on /admin.
  */
 @Component({
@@ -11,8 +11,8 @@ import { GpCostTableComponent } from './gp-cost-table.component';
   templateUrl: './epgp-page.component.html',
   styleUrls: ['./epgp-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.Default,
-  imports: [EpgpStandingsComponent, GpCostTableComponent],
+  imports: [EpgpStandingsComponent, ItemPricesComponent],
 })
 export class EpgpPageComponent {
-  tab: 'standings' | 'gp-costs' = 'standings';
+  tab: 'standings' | 'item-prices' = 'standings';
 }

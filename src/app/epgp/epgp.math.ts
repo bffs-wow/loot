@@ -168,6 +168,8 @@ export interface ItemNote {
 
 export interface Receipt {
   item_id: number;
+  /** Item name carried by the TMB receipt. */
+  name?: string;
   inventory_type?: number;
   /** Flat form, used by fixtures; TMB actually nests these under `pivot`. */
   received_at?: string | Date;
@@ -187,14 +189,27 @@ export function receiptReceivedAt(receipt: Receipt): number | undefined {
 export interface RaiderInput {
   name: string;
   class: string;
+  spec?: string;
   attendance_percentage: number;
   raid_count: number;
+  benched_count?: number;
   received?: Receipt[];
 }
 
 export interface RaiderStanding {
   name: string;
   className: string;
+  spec: string;
+  /** attendance_percentage as reported by TMB (0..1). */
+  attendance: number;
+  /** Raid nights attended. */
+  raidNights: number;
+  /** Raid nights on standby. */
+  standbyNights: number;
+  /** All-time receipts, regardless of the 35-day window. */
+  receivedAllTime: number;
+  /** All-time off-spec receipts. */
+  offspecCount: number;
   credits: number;
   ep: number;
   gp: number;
@@ -337,9 +352,17 @@ export function computeRaider(
   const gp = GP_FLOOR + Math.round(spent);
   const pr = gp > 0 ? Math.round((ep / gp) * 100) / 100 : 0;
 
+  const allReceipts = raider.received || [];
+
   return {
     name: raider.name,
     className: raider.class,
+    spec: raider.spec || '',
+    attendance: raider.attendance_percentage || 0,
+    raidNights: raider.raid_count || 0,
+    standbyNights: raider.benched_count || 0,
+    receivedAllTime: allReceipts.length,
+    offspecCount: allReceipts.filter((r) => r.pivot?.is_offspec === 1).length,
     credits,
     ep,
     gp,
@@ -499,6 +522,24 @@ export interface ReceiptPrice {
   gp: number;
   /** Human reason when the receipt is not charged at its slot price. */
   note?: 'off-spec' | 'free';
+}
+
+/**
+ * Calendar day (YYYY-MM-DD) of a receipt as TMB recorded it. Reads the date
+ * straight from the raw string when present so a browser in a negative UTC
+ * offset cannot shift a late-evening award into the previous day.
+ */
+export function receiptDay(receipt: Receipt): string | undefined {
+  const raw = receipt?.pivot?.received_at ?? receipt?.received_at;
+  if (typeof raw === 'string') {
+    const match = /^(\d{4}-\d{2}-\d{2})/.exec(raw.trim());
+    if (match) return match[1];
+  }
+  const at = receiptReceivedAt(receipt);
+  if (at === undefined) return undefined;
+  const d = new Date(at);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 /**

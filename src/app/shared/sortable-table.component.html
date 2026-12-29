@@ -1,0 +1,88 @@
+@if (searchable) {
+  <div class="level mb-3 table-controls">
+    <div class="level-left">
+      <div class="level-item">
+        <input
+          class="input"
+          type="search"
+          [placeholder]="searchPlaceholder"
+          [value]="query"
+          (input)="query = $any($event.target).value"
+          aria-label="Filter table"
+        />
+      </div>
+    </div>
+    @if (chips.length) {
+      <div class="level-right">
+        <div class="level-item">
+          <div class="buttons has-addons mb-0">
+            @for (chip of chips; track chip.label) {
+              <button
+                class="button is-small"
+                [class.is-link]="activeChip === chip.label"
+                (click)="toggleChip(chip.label)"
+              >
+                {{ chip.label }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+<div class="table-container">
+  <table class="table is-fullwidth is-striped is-hoverable">
+    <thead>
+      <tr>
+        @for (col of columns; track col.key) {
+          <th
+            [class.has-text-right]="col.align === 'right'"
+            [class.is-hidden-mobile]="col.hideMobile"
+            [attr.aria-sort]="ariaSort(col)"
+          >
+            @if (isSortable(col)) {
+              <button type="button" class="sort-btn" (click)="sortBy(col)">
+                {{ col.label }}
+                <span class="sort-indicator">{{ sortIndicator(col) }}</span>
+              </button>
+            } @else {
+              {{ col.label }}
+            }
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of sortedRows; track rowKey(row); let i = $index) {
+        <tr>
+          @for (col of columns; track col.key) {
+            <td
+              [class.has-text-right]="col.align === 'right'"
+              [class.is-hidden-mobile]="col.hideMobile"
+            >
+              @if (col.index) {
+                {{ i + 1 }}
+              } @else if (col.value(row) === '' || col.value(row) === null) {
+                <span class="has-text-grey">—</span>
+              } @else if (col.link) {
+                <a [routerLink]="col.link(row)">{{ cellText(col, row) }}</a>
+              } @else if (col.tagClass) {
+                <span [class]="col.tagClass(row)">{{ cellText(col, row) }}</span>
+              } @else {
+                {{ cellText(col, row) }}
+              }
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td [attr.colspan]="columns.length" class="has-text-grey">
+            {{ emptyText }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

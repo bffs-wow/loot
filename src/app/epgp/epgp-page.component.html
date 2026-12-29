@@ -6,8 +6,8 @@
       <li [class.is-active]="tab === 'standings'">
         <a (click)="tab = 'standings'">Standings</a>
       </li>
-      <li [class.is-active]="tab === 'gp-costs'">
-        <a (click)="tab = 'gp-costs'">GP costs</a>
+      <li [class.is-active]="tab === 'item-prices'">
+        <a (click)="tab = 'item-prices'">Item prices</a>
       </li>
     </ul>
   </div>
@@ -21,8 +21,8 @@
     <app-epgp-standings></app-epgp-standings>
   } @else {
     <p class="epgp-intro">
-      GP charged per slot. Off-spec awards cost nothing.
+      Item price per slot. Off-spec awards are free.
     </p>
-    <app-gp-cost-table></app-gp-cost-table>
+    <app-item-prices></app-item-prices>
   }
 </div>

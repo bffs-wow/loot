@@ -2,15 +2,15 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { EpgpDataService } from './epgp-data.service';
 import { PriceConfig, slotName } from './epgp.math';
 
-/** GP cost by slot, grouped by price. Used on /epgp's GP costs tab. */
+/** Item prices by slot, grouped by GP. Used on /epgp's Item prices tab. */
 @Component({
-  selector: 'app-gp-cost-table',
-  templateUrl: './gp-cost-table.component.html',
-  styleUrls: ['./gp-cost-table.component.scss'],
+  selector: 'app-item-prices',
+  templateUrl: './item-prices.component.html',
+  styleUrls: ['./item-prices.component.scss'],
   changeDetection: ChangeDetectionStrategy.Default,
   imports: [],
 })
-export class GpCostTableComponent implements OnInit {
+export class ItemPricesComponent implements OnInit {
   priceGroups: { label: string; gp: number }[] = [];
   loaded = false;
   error = '';

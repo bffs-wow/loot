@@ -11,6 +11,7 @@ import {
   parseItemNotesCsv,
   parsePriceConfig,
   PriceConfig,
+  RaiderInput,
   RaiderStanding,
 } from './epgp.math';
 
@@ -18,6 +19,8 @@ export interface EpgpData {
   standings: RaiderStanding[];
   standingsByName: Map<string, RaiderStanding>;
   notes: Map<number, ItemNote>;
+  /** Raw raider records (for statistics). */
+  raiders: RaiderInput[];
   imported: string;
   payload: string;
   overrideCsv: string;
@@ -64,6 +67,7 @@ export class EpgpDataService {
           standings,
           standingsByName: new Map(standings.map((s) => [s.name, s])),
           notes: noteMap,
+          raiders,
           imported: data?.imported || '',
           payload: JSON.stringify(buildImportPayload(standings), null, 2),
           overrideCsv: overrides.csv,

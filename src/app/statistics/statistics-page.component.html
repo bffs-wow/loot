@@ -1,61 +1,122 @@
 <div class="container box">
-  <section class="statistics">
   <h1 class="title is-4">Statistics</h1>
 
   @if (loading) {
     <p>Loading TMB snapshot…</p>
   } @else if (error) {
     <div class="notification is-danger">{{ error }}</div>
-  } @else {
-    <div class="statistics-meta">
-      <span>Snapshot imported: <strong>{{ imported || 'unknown' }}</strong></span>
-      <span>Raiders: <strong>{{ rows.length }}</strong></span>
-      <span
-        >Items awarded: <strong>{{ totalReceived }}</strong> all-time ·
-        <strong>{{ totalReceivedInWindow }}</strong> in the last 35 days</span
-      >
-      <span
-        >Average attendance:
-        <strong>{{ averageAttendance | number: '1.0-1' }}%</strong></span
-      >
+  } @else if (data) {
+    <p class="is-size-7 has-text-grey mb-4">
+      Aggregate view of everything loot-related the guild has recorded. Per-raider
+      numbers are on <a routerLink="/epgp">EPGP</a> and
+      <a routerLink="/roster">Roster</a>. Snapshot imported:
+      {{ imported || 'unknown' }}.
+    </p>
+
+    <h2 class="title is-5">Totals</h2>
+    <div class="columns is-multiline is-mobile stat-cards">
+      <div class="column is-3-desktop is-6-mobile">
+        <div class="box has-text-centered">
+          <p class="stat-value">{{ data.totals.raiders }}</p>
+          <p class="stat-label">Raiders</p>
+        </div>
+      </div>
+      <div class="column is-3-desktop is-6-mobile">
+        <div class="box has-text-centered">
+          <p class="stat-value">{{ data.totals.raidNights }}</p>
+          <p class="stat-label">Raid nights with loot</p>
+        </div>
+      </div>
+      <div class="column is-3-desktop is-6-mobile">
+        <div class="box has-text-centered">
+          <p class="stat-value">{{ data.totals.receiptsAll }}</p>
+          <p class="stat-label">
+            Receipts all-time ({{ data.totals.receiptsWindow }} in last 35d)
+          </p>
+        </div>
+      </div>
+      <div class="column is-3-desktop is-6-mobile">
+        <div class="box has-text-centered">
+          <p class="stat-value">{{ data.totals.uniqueItems }}</p>
+          <p class="stat-label">Unique items awarded</p>
+        </div>
+      </div>
+      <div class="column is-3-desktop is-6-mobile">
+        <div class="box has-text-centered">
+          <p class="stat-value">{{ data.totals.gpAll }}</p>
+          <p class="stat-label">
+            GP charged all-time ({{ data.totals.gpWindow }} in last 35d)
+          </p>
+        </div>
+      </div>
+      <div class="column is-3-desktop is-6-mobile">
+        <div class="box has-text-centered">
+          <p class="stat-value">{{ data.totals.avgGpPerRaider }}</p>
+          <p class="stat-label">Average GP charged per raider</p>
+        </div>
+      </div>
+      <div class="column is-3-desktop is-6-mobile">
+        <div class="box has-text-centered">
+          <p class="stat-value">{{ data.totals.offspecShare }}%</p>
+          <p class="stat-label">Off-spec share of receipts</p>
+        </div>
+      </div>
     </div>
 
-    <div class="table-container">
-      <table class="table is-fullwidth is-striped is-hoverable">
-        <thead>
-          <tr>
-            <th>Raider</th>
-            <th>Class</th>
-            <th class="has-text-right">EP</th>
-            <th class="has-text-right">Raids</th>
-            <th class="has-text-right">Benched</th>
-            <th class="has-text-right">Attendance</th>
-            <th class="has-text-right">Loot (all)</th>
-            <th class="has-text-right">Loot (35d)</th>
-            <th class="has-text-right">Off-spec</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows; track row.name) {
-            <tr>
-              <td>
-                <a [routerLink]="['/raider', row.name]"><strong>{{ row.name }}</strong></a>
-              </td>
-              <td>{{ row.className }}</td>
-              <td class="has-text-right">{{ row.ep }}</td>
-              <td class="has-text-right">{{ row.raidCount }}</td>
-              <td class="has-text-right">{{ row.benchedCount }}</td>
-              <td class="has-text-right">
-                {{ row.attendance * 100 | number: '1.0-1' }}%
-              </td>
-              <td class="has-text-right">{{ row.receivedAllTime }}</td>
-              <td class="has-text-right">{{ row.receivedInWindow }}</td>
-              <td class="has-text-right">{{ row.offspecCount }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <h2 class="title is-5 mt-5">Per raid night</h2>
+    <app-sortable-table
+      [columns]="nightColumns"
+      [rows]="data.nights"
+      [rowKey]="rowKey"
+      [searchable]="false"
+      defaultSortKey="day"
+      defaultSortDir="desc"
+    ></app-sortable-table>
+
+    <h2 class="title is-5 mt-5">Most awarded items</h2>
+    <p class="is-size-7 has-text-grey mb-2">Top 15 by times received, all-time.</p>
+    <app-sortable-table
+      [columns]="itemColumns"
+      [rows]="data.items"
+      [rowKey]="rowKey"
+      [searchable]="false"
+      defaultSortKey="times"
+      defaultSortDir="desc"
+    ></app-sortable-table>
+
+    <div class="columns mt-5">
+      <div class="column">
+        <h2 class="title is-5">By class</h2>
+        <app-sortable-table
+          [columns]="classColumns"
+          [rows]="data.classes"
+          [rowKey]="rowKey"
+          [searchable]="false"
+          defaultSortKey="receipts"
+          defaultSortDir="desc"
+        ></app-sortable-table>
+      </div>
+      <div class="column">
+        <h2 class="title is-5">Slot mix</h2>
+        <app-sortable-table
+          [columns]="slotColumns"
+          [rows]="data.slots"
+          [rowKey]="rowKey"
+          [searchable]="false"
+          defaultSortKey="receipts"
+          defaultSortDir="desc"
+        ></app-sortable-table>
+      </div>
     </div>
+
+    <h2 class="title is-5 mt-5">Attendance spread</h2>
+    <app-sortable-table
+      [columns]="attendanceColumns"
+      [rows]="data.attendance"
+      [rowKey]="rowKey"
+      [searchable]="false"
+      defaultSortKey="bucket"
+      defaultSortDir="desc"
+    ></app-sortable-table>
   }
-  </section>
 </div>

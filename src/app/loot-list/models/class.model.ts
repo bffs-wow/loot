@@ -41,3 +41,19 @@ export function parseClass(val: string) {
       return Class.Unknown;
   }
 }
+
+/**
+ * Classes that exist on the current server, in display order. Death Knight and
+ * Monk are intentionally absent: they do not exist in the Forever ruleset.
+ */
+export const FOREVER_CLASS_ORDER: Class[] = [
+  Class.Warrior,
+  Class.Paladin,
+  Class.Hunter,
+  Class.Rogue,
+  Class.Priest,
+  Class.Shaman,
+  Class.Mage,
+  Class.Warlock,
+  Class.Druid,
+];
