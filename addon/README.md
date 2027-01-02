@@ -1,0 +1,17 @@
+# LootRollPR
+
+Small WoW addon: shows the current CLM PR (EP/GP) for players who roll in a Gargul roll-off.
+
+Reads live values from CLM (`CLM.MODULES.RaidManager/ProfileManager`, active raid roster), so it shows the same PR as the CLM standings decision table. Hooks Gargul's public event API (`Gargul.Events`, `GL.ROLLOFF_ROLL_ACCEPTED`, `GL.ROLLOFF_STOPPED`). Requires Gargul + CLM loaded, and an active CLM raid containing the roller.
+
+## Install
+
+Copy `LootRollPR/` to `World of Warcraft/_anniversary_/Interface/AddOns/` (or the Forever client's `Interface/AddOns/`). Enable the addon.
+
+## Usage
+
+- Each accepted roll prints locally: `Name rolled 87 — PR 72.4 (EP 350 / GP 150)`; OS rolls tagged `(OS)`.
+- Roll-off stop prints a summary: highest roll per player, sorted **MS before OS always**, then **PR desc**, then **roll desc**.
+- Raid/party announcements are ON by default; only one user in the raid should keep it on (duplicate messages if multiple users install the addon).
+- `/lrp` — toggle raid/party announcements on/off (OFF = local chat only).
+- `/lrp summary` — reprint the last roll-off summary.
