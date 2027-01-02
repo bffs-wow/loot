@@ -314,6 +314,23 @@ local function trim(s)
     return (s:gsub("^%s*(.-)%s*$", "%1"))
 end
 
+local function statusText()
+    local G = _G.Gargul
+    local M = clmModules()
+    local parts = {}
+    parts[#parts + 1] = "Gargul: " .. ((G and G.RollOff) and "detected" or "not loaded")
+    parts[#parts + 1] = "hooked: " .. (hooked and "yes" or "no")
+    parts[#parts + 1] = "CLM: " .. (M and "loaded" or "not loaded")
+    local me = GetUnitName("player", true) or UnitName("player") or ""
+    local pr, ep, gp, name = scorePlayer(me)
+    if pr then
+        parts[#parts + 1] = ("You: %s — PR %s (EP %s / GP %s)"):format(name, fmt(pr), fmt(ep), fmt(gp))
+    else
+        parts[#parts + 1] = "You: " .. tostring(ep or "no PR")
+    end
+    return table.concat(parts, " | ")
+end
+
 SLASH_LOOTROLLPR1 = "/lrp"
 SLASH_LOOTROLLPR2 = "/lootrollpr"
 SlashCmdList["LOOTROLLPR"] = function(msg)
@@ -326,7 +343,9 @@ SlashCmdList["LOOTROLLPR"] = function(msg)
         printLocal("Raid announcements " .. (DB.announce and "ON" or "OFF"))
     elseif msg == "summary" then
         printSummary(lastSummary, true)
+    elseif msg == "status" then
+        printLocal(statusText())
     else
-        printLocal("Usage: /lrp [announce|on|off|summary]")
+        printLocal("Usage: /lrp [announce|on|off|summary|status]")
     end
 end

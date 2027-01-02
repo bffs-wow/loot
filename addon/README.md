@@ -15,3 +15,4 @@ Copy `LootRollPR/` to `World of Warcraft/_anniversary_/Interface/AddOns/` (or th
 - Raid/party announcements are ON by default. On roll-off start, addon users with announcements on exchange `LootRollPR` addon messages on the RAID/PARTY channel and elect one announcer per roll-off (alphabetically lowest name key); everyone else stays silent to avoid duplicates.
 - `/lrp` — toggle raid/party announcements on/off (OFF = local chat only).
 - `/lrp summary` — reprint the last roll-off summary.
+- `/lrp status` — diagnostics: Gargul/CLM detected, hooks registered, your live PR/EP/GP from the active CLM raid.
