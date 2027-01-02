@@ -1,0 +1,13 @@
+## Interface: 16001, 120107
+## Title: LootRollPR
+## Notes: Shows live CLM PR for rollers in a Gargul roll-off.
+## Notes-deDE: Zeigt die aktuelle CLM-PR für Spieler, die in einem Gargul-Roll-Off würfeln.
+## Notes-esES: Muestra la PR actual de CLM para quienes tiran en un roll-off de Gargul.
+## Notes-frFR: Affiche la PR CLM actuelle des joueurs qui rollent pendant un roll-off Gargul.
+## Notes-ruRU: Показывает текущий PR из CLM для роллящих в roll-off Gargul.
+## Author: bffs
+## Version: 1.0.0
+## SavedVariables: LootRollPRDB
+## OptionalDeps: Gargul, ClassicLootManager
+## X-Category: Loot
+LootRollPR.lua
