@@ -6,7 +6,7 @@
 ## Notes-frFR: Affiche la PR CLM actuelle des joueurs qui rollent pendant un roll-off Gargul.
 ## Notes-ruRU: Показывает текущий PR из CLM для роллящих в roll-off Gargul.
 ## Author: bffs
-## Version: 1.0.0
+## Version: 1.1.0
 ## SavedVariables: LootRollPRDB
 ## OptionalDeps: Gargul, ClassicLootManager
 ## X-Category: Loot

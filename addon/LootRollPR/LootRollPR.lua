@@ -5,8 +5,13 @@
 
 local ADDON, ns = ...
 
+local PREFIX = "LootRollPR"
 local DB
 local lastSummary
+local peers = {}
+local elected = nil -- nil = election in flight, true = me, false = someone else
+local electionGen = 0
+local pending = {}
 
 local function clmModules()
     local CLM = _G.CLM
@@ -22,15 +27,91 @@ local function printLocal(msg)
     DEFAULT_CHAT_FRAME:AddMessage("|cff00ff96LootRollPR|r " .. msg)
 end
 
-local function out(msg)
-    if DB and DB.announce then
-        local channel = IsInRaid() and "RAID" or (IsInGroup() and "PARTY" or nil)
-        if channel then
-            SendChatMessage(msg, channel)
-            return
-        end
+local function groupChannel()
+    if IsInRaid() then return "RAID" end
+    if IsInGroup() then return "PARTY" end
+    return nil
+end
+
+local function nameKey(name)
+    name = tostring(name or "")
+    name = name:match("^([^%-]+)") or name
+    return name:lower()
+end
+
+local function myKey()
+    return nameKey(GetUnitName("player", true) or UnitName("player") or "")
+end
+
+local function out(msg, localOnly)
+    if localOnly or not DB or not DB.announce then
+        printLocal(msg)
+        return
     end
-    printLocal(msg)
+    local channel = groupChannel()
+    if not channel then
+        printLocal(msg)
+        return
+    end
+    if elected == true then
+        SendChatMessage(msg, channel)
+    elseif elected == nil then
+        pending[#pending + 1] = msg
+    end
+    -- elected == false: another addon user announces it
+end
+
+local function resolveElection()
+    if not DB or not DB.announce then
+        elected = false
+        pending = {}
+        return
+    end
+    if not groupChannel() then
+        elected = true
+        for _, msg in ipairs(pending) do printLocal(msg) end
+        pending = {}
+        return
+    end
+    local keys = {}
+    for key in pairs(peers) do keys[#keys + 1] = key end
+    table.sort(keys)
+    elected = (keys[1] == myKey()) and true or false
+    local queued = pending
+    pending = {}
+    for _, msg in ipairs(queued) do out(msg) end
+end
+
+local function onRollOffStarted()
+    electionGen = electionGen + 1
+    local gen = electionGen
+    peers = {}
+    elected = nil
+    pending = {}
+    if not DB or not DB.announce then
+        elected = false
+        return
+    end
+    local channel = groupChannel()
+    if not channel then
+        elected = true
+        return
+    end
+    peers[myKey()] = true
+    C_ChatInfo.SendAddonMessage(PREFIX, "Q", channel)
+    C_Timer.After(1, function()
+        if gen == electionGen then resolveElection() end
+    end)
+end
+
+local function onAddonMessage(_, prefix, message, channel, sender)
+    if prefix ~= PREFIX or not DB or not DB.announce then return end
+    if message == "Q" then
+        C_ChatInfo.SendAddonMessage(PREFIX, "A", channel or groupChannel() or "PARTY")
+        peers[nameKey(sender)] = true
+    elseif message == "A" then
+        peers[nameKey(sender)] = true
+    end
 end
 
 -- Resolve a Gargul roll player name to a CLM profile.
@@ -121,17 +202,17 @@ local function rollTag(os)
     return os and " (OS)" or ""
 end
 
-local function printSummary(summary)
+local function printSummary(summary, localOnly)
     if not summary or #summary.rolls == 0 then
         printLocal("No roll summary yet.")
         return
     end
-    out(("Roll summary — %s"):format(summary.item))
+    out(("Roll summary — %s"):format(summary.item), localOnly)
     for _, r in ipairs(summary.rolls) do
         if r.pr then
-            out(("  %s%s — %d — PR %s (EP %s / GP %s)"):format(r.name, rollTag(r.os), r.amount, fmt(r.pr), fmt(r.ep), fmt(r.gp)))
+            out(("  %s%s — %d — PR %s (EP %s / GP %s)"):format(r.name, rollTag(r.os), r.amount, fmt(r.pr), fmt(r.ep), fmt(r.gp)), localOnly)
         else
-            out(("  %s%s — %d — %s"):format(r.name, rollTag(r.os), r.amount, r.err or "no PR"))
+            out(("  %s%s — %d — %s"):format(r.name, rollTag(r.os), r.amount, r.err or "no PR"), localOnly)
         end
     end
 end
@@ -187,6 +268,8 @@ end
 local function onRollOffStopped()
     lastSummary = buildSummary()
     printSummary(lastSummary)
+    electionGen = electionGen + 1
+    elected = nil
 end
 
 local hooked = false
@@ -197,6 +280,10 @@ local function hookGargul()
     hooked = G.Events:register("LootRollPR_rollAccepted", "GL.ROLLOFF_ROLL_ACCEPTED", onRollAccepted) and true or false
     if not hooked then return false end
     G.Events:register("LootRollPR_rollOffStopped", "GL.ROLLOFF_STOPPED", onRollOffStopped)
+    G.Events:register("LootRollPR_rollOffStarted", "GL.ROLLOFF_STARTED", onRollOffStarted)
+    if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
+        C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)
+    end
     return true
 end
 
@@ -213,10 +300,13 @@ frame:SetScript("OnEvent", function(self, event, arg1)
             hookGargul()
         end
     elseif event == "PLAYER_LOGIN" then
-        self:UnregisterAllEvents()
+        self:UnregisterEvent("ADDON_LOADED")
+        self:RegisterEvent("CHAT_MSG_ADDON")
         if not hookGargul() then
             printLocal("Gargul not loaded — PR reporting inactive.")
         end
+    elseif event == "CHAT_MSG_ADDON" then
+        onAddonMessage(self, arg1, arg2, arg3, arg4)
     end
 end)
 
@@ -235,7 +325,7 @@ SlashCmdList["LOOTROLLPR"] = function(msg)
         DB.announce = (msg == "on")
         printLocal("Raid announcements " .. (DB.announce and "ON" or "OFF"))
     elseif msg == "summary" then
-        printSummary(lastSummary)
+        printSummary(lastSummary, true)
     else
         printLocal("Usage: /lrp [announce|on|off|summary]")
     end
